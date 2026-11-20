@@ -1079,18 +1079,59 @@ class MLXEngine:
         in_prefix = image_id is not None and image_id in tokens[:n]
         in_delta = image_id is not None and image_id in tokens[n:]
         reuse = n > 0 and not (in_prefix and in_delta)
-        # Qwen-style models place image tokens with their own position ids, which a
-        # partial prefill can't reproduce: any picture in the thread means a full one.
-        if images and hasattr(self.model.language_model, "_rope_deltas"):
+        # Qwen-style models place image tokens with their own position ids. On a cache reuse
+        # the positions are computed over the WHOLE prompt and handed to mlx_vlm, which slices
+        # them at the cache offset (its documented prefix-cache path); left alone, the embedder
+        # numbers the new part from 0. Only a NEW picture in the part still to read needs a
+        # full pass. 11/15: "any picture means a full one" re-read ~28k tokens every step
+        # (~36 s each) on screenshot jobs, 80% of a 3.6-minute invoice job.
+        lm = self.model.language_model
+        if images and hasattr(lm, "get_rope_index") and in_delta:
             reuse = False
+        full_pos = None
+        if reuse and hasattr(lm, "get_rope_index"):
+            try:
+                full_pos = lm.get_rope_index(ids, extra.get("image_grid_thw"), extra.get("video_grid_thw"))
+            except Exception:
+                reuse = False
         stale = len(self.cache_tokens) - n
         if reuse and stale > 0:
             reuse = can_trim_prompt_cache(self.cache) and trim_prompt_cache(self.cache, stale) == stale
+        if os.environ.get("AGENT_CACHE_DEBUG") and self.cache_tokens:
+            tok = self.processor.tokenizer if hasattr(self.processor, "tokenizer") else self.processor
+            print(f"[cache] match {n}/{len(self.cache_tokens)} stale {stale} reuse {reuse} | had "
+                  f"{tok.decode(self.cache_tokens[n:n + 40])!r} | now {tok.decode(tokens[n:n + 40])!r}",
+                  file=sys.stderr, flush=True)
+        # 11/15: a hybrid cache (Qwen 3.8's linear-attention layers) can't be trimmed, so when the
+        # re-rendered last reply differs from what the model actually wrote (a repaired tool call:
+        # 68 tokens), the whole ~15k-token prompt was read again (~23 s). Fall back to the bookmark
+        # taken at the end of the last prompt read, and read only what came after it.
+        ck = getattr(self, "_ckpt", None)
+        if not reuse and ck and len(ck[0]) < len(tokens) and tokens[:len(ck[0])] == ck[0] \
+                and not (image_id is not None and image_id in tokens[len(ck[0]):]):
+            try:
+                import mlx.core as mx
+                fresh = self._new_cache()
+                for c_, (st_, meta_) in zip(fresh, ck[1]):
+                    c_.state = [None if a is None else mx.array(a) for a in st_] if isinstance(st_, (list, tuple)) else st_
+                    if meta_ is not None:
+                        c_.meta_state = meta_
+                self.cache, n, reuse, in_delta = fresh, len(ck[0]), True, False
+                full_pos = lm.get_rope_index(ids, extra.get("image_grid_thw"), extra.get("video_grid_thw")) \
+                    if hasattr(lm, "get_rope_index") else None
+                if os.environ.get("AGENT_CACHE_DEBUG"):
+                    print(f"[cache] bookmark used: {n} tokens kept", file=sys.stderr, flush=True)
+            except Exception as e:
+                reuse = False
+                if os.environ.get("AGENT_CACHE_DEBUG"):
+                    print(f"[cache] bookmark failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         if not reuse:
             self.cache = self._new_cache()
             n = 0
         if n and not in_delta:
             pixels = None
+        if n and full_pos is not None:
+            extra["position_ids"], extra["rope_deltas"] = full_pos
         if isinstance(pixels, list):
             # Pictures of different sizes come back unstacked, and Gemma's vision
             # tower can't take them together: encode each one, hand over the result.
@@ -1112,6 +1153,21 @@ class MLXEngine:
         detok = self.processor.detokenizer
         detok.reset()
         out, made = [], []
+        # the bookmark: a copy of the cache after all but the last prompt token (see above)
+        self._ckpt = None
+        delta_len = len(tokens) - n
+        if delta_len > 1:
+            base = n
+
+            def _bookmark(done, cache, base=base):
+                import mlx.core as mx
+                snap = [([None if a is None else mx.array(a) for a in c_.state] if isinstance(c_.state, (list, tuple)) else c_.state,
+                         getattr(c_, "meta_state", None)) for c_ in cache]
+                mx.eval([a for s_, _ in snap if isinstance(s_, list) for a in s_ if a is not None])
+                self._ckpt = (list(tokens[:base + done]), snap)
+
+            extra["prompt_cache_checkpoint"] = _bookmark
+            extra["prompt_cache_checkpoint_len"] = delta_len - 1
         for token, _ in generate_step(
             ids[:, n:], self.model, pixels, None,
             max_tokens=MAX_TOKENS, sampler=self.sampler, prompt_cache=self.cache,

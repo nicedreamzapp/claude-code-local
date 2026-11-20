@@ -9,7 +9,7 @@ Converts Anthropic tool format <-> the model's native function calling format
 used by Qwen and others).
 
 Pick a model from the lineup with the MLX_MODEL env var:
-    MLX_MODEL=divinetribe/gemma-4-31b-it-abliterated-4bit-mlx            (THE QUICK ONE — default, our own MLX upload)
+    MLX_MODEL=~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a  (default since 2026-09-16: full bf16 with vision; the old 4-bit upload had lost its vision and was deleted)
     MLX_MODEL=divinetribe/Llama-3.3-70B-Instruct-abliterated-8bit-mlx    (THE WISE ONE — our own MLX upload)
     MLX_MODEL=mlx-community/Qwen3.5-122B-A10B-4bit                       (THE BEAST)
 
@@ -26,7 +26,7 @@ import sys
 import threading
 import time
 import uuid
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
 import mlx.core as mx
@@ -35,6 +35,11 @@ from mlx_lm.utils import load
 from mlx_lm.generate import stream_generate
 from mlx_lm.sample_utils import make_sampler
 from mlx_lm.models.cache import make_prompt_cache
+
+# setup.sh symlinks this file into ~/.local/mlx-native-server; import the
+# repair layer from the real checkout.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import tool_repair
 
 # ─── Configuration ───────────────────────────────────────────────────────────
 
@@ -51,7 +56,7 @@ def env_int(name, default):
     return int(raw) if raw.strip() else default
 
 
-MODEL_PATH = os.environ.get("MLX_MODEL", "divinetribe/gemma-4-31b-it-abliterated-4bit-mlx")
+MODEL_PATH = os.environ.get("MLX_MODEL", os.path.expanduser("~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"))
 PORT = env_int("MLX_PORT", 4000)
 KV_BITS = env_int("MLX_KV_BITS", 0)  # Gemma 4 RotatingKVCache doesn't support quantization
 # This used to default to 8192, which quietly TRIPLES peak memory on a long
@@ -89,6 +94,13 @@ KV_QUANT_START = env_int("MLX_KV_QUANT_START", 256)
 MAX_TOOL_RETRIES = env_int("MLX_TOOL_RETRIES", 2)
 # Browser mode: strip Claude Code bloat, keep only MCP tools
 BROWSER_MODE = os.environ.get("MLX_BROWSER_MODE", "0") == "1"
+# Vision mode (2026-11-16): MLX_VISION=1 loads the model through mlx_vlm so
+# Anthropic image blocks ({"type":"image","source":{"type":"base64",...}})
+# reach the vision tower. Every request then takes the simple mlx_vlm path
+# (full prefill, no prompt cache). Off by default: without it image blocks are
+# dropped exactly as before.
+VISION = os.environ.get("MLX_VISION", "0") == "1"
+processor = None
 # Code mode: auto-detect Claude Code coding sessions and replace the huge harness
 # system prompt with a Llama-tuned one. Set MLX_CODE_MODE=0 to disable.
 CODE_MODE_ENABLED = os.environ.get("MLX_CODE_MODE", "1") != "0"
@@ -175,14 +187,116 @@ def release_transients(tag=""):
     mx.reset_peak_memory()
 
 
+# ─── Vision helpers (MLX_VISION=1) ───────────────────────────────────────────
+# The two load fixes are copied from Local AI Setup/agent/agent.py, where they
+# were proven on the Qwen 3.8 VL upload.
+
+def _patch_vlm_config(vlm_utils):
+    """Newer Qwen 3.5-family uploads name their vision tower "qwen3_5_vision";
+    this mlx_vlm only knows it as "qwen3_5". Same tower, so rename on load."""
+    original = vlm_utils.load_config
+
+    def load_config(model_path, **kwargs):
+        config = original(model_path, **kwargs)
+        vision = config.get("vision_config") or {}
+        if vision.get("model_type") == "qwen3_5_vision":
+            vision["model_type"] = "qwen3_5"
+        return config
+
+    vlm_utils.load_config = load_config
+
+
+def _vlm_overlay(path):
+    """Qwen 3.8 names its image processor "Qwen3VLImageProcessor", which this
+    transformers lacks (it is Qwen2VLImageProcessor). Point at a folder of
+    links with that one name fixed instead of editing the download."""
+    from pathlib import Path
+    cfg = Path(path) / "processor_config.json"
+    try:
+        text = cfg.read_text()
+    except OSError:
+        return str(path)
+    if '"Qwen3VLImageProcessor"' not in text:
+        return str(path)
+    overlay = Path.home() / ".cache" / "local-ai-overlays" / Path(path).name
+    overlay.mkdir(parents=True, exist_ok=True)
+    for f in Path(path).iterdir():
+        link = overlay / f.name
+        if f.name != cfg.name and not link.exists():
+            link.symlink_to(f)
+    (overlay / cfg.name).write_text(
+        text.replace('"Qwen3VLImageProcessor"', '"Qwen2VLImageProcessor"'))
+    return str(overlay)
+
+
+def _save_image_block(block):
+    """Anthropic base64 image block -> temp file path for mlx_vlm (or None)."""
+    import base64, tempfile
+    src = block.get("source") or {}
+    if src.get("type") != "base64" or not src.get("data"):
+        return None
+    ext = ".png" if "png" in src.get("media_type", "") else ".jpg"
+    fd, path = tempfile.mkstemp(prefix="mlx-img-", suffix=ext)
+    with os.fdopen(fd, "wb") as f:
+        f.write(base64.b64decode(src["data"]))
+    return path
+
+
+def generate_vision(messages, max_tokens, temperature, on_text=None, sampling=None):
+    """One mlx_vlm generation. `messages` come from convert_messages; a message
+    holding pictures carries their temp paths under "_images" and a content
+    list with {"type":"image"} placeholders. Returns (text, gen_tokens, finish)."""
+    from mlx_vlm import stream_generate as vlm_stream_generate
+    images = [p for m in messages for p in m.get("_images", ())]
+    msgs = [{k: v for k, v in m.items() if k != "_images"} for m in messages]
+    tmpl = processor if getattr(processor, "chat_template", None) else tokenizer
+    prompt = tmpl.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
+    if SUPPRESS_THINKING and "gemma" in MODEL_PATH.lower():
+        prompt += "<|channel>thought\n<channel|>"
+    log(f"  Vision path: {len(images)} image(s), prompt {len(prompt)} chars")
+    tf = ThinkingFilter()
+    text, gen_tokens, finish = "", 0, "end_turn"
+    with generate_lock:
+        try:
+            for r in vlm_stream_generate(model, processor, prompt, image=images or None,
+                                         max_tokens=max_tokens, temperature=temperature,
+                                         prefill_step_size=PREFILL_SIZE, **(sampling or {})):
+                chunk = tf.feed(r.text)
+                text += chunk
+                if on_text and chunk:
+                    on_text(chunk)
+                gen_tokens = r.generation_tokens
+                if getattr(r, "finish_reason", None) == "length":
+                    finish = "max_tokens"
+        finally:
+            release_transients()
+            for p in images:
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+    tail = tf.flush()
+    text += tail
+    if on_text and tail:
+        on_text(tail)
+    return text, gen_tokens, finish
+
+
 def load_model():
-    global model, tokenizer, KV_BITS
+    global model, tokenizer, KV_BITS, processor
     if MEM_CACHE_LIMIT_GB > 0:
         mx.set_cache_limit(int(MEM_CACHE_LIMIT_GB * GB))
         log(f"MLX buffer cache capped at {MEM_CACHE_LIMIT_GB:g}GB")
     log(f"Loading model: {MODEL_PATH}")
     t0 = time.time()
-    model, tokenizer = load(MODEL_PATH)
+    if VISION:
+        import mlx_vlm.utils as vlm_utils
+        _patch_vlm_config(vlm_utils)
+        model, processor = vlm_utils.load(_vlm_overlay(vlm_utils.get_model_path(MODEL_PATH)))
+        tokenizer = getattr(processor, "tokenizer", processor)
+        log("Vision mode: loaded through mlx_vlm")
+    else:
+        model, tokenizer = load(MODEL_PATH)
     mx.eval(model.parameters())
     # Fallback chat template if model doesn't provide one (Llama 3.3 has its own)
     if not getattr(tokenizer, 'chat_template', None):
@@ -202,7 +316,7 @@ def load_model():
     # tool call. Unioning the two is safe: a token that is EOS in either config
     # is never a legitimate mid-sequence token.
     _tok_eos = getattr(tokenizer, "eos_token_id", None)
-    if _tok_eos is not None:
+    if _tok_eos is not None and not VISION:  # mlx_vlm handles its own stops
         _stop_set = set(getattr(tokenizer, "eos_token_ids", None) or set())
         if _tok_eos not in _stop_set:
             tokenizer.eos_token_ids = _stop_set | {_tok_eos}
@@ -796,11 +910,16 @@ def convert_messages(body):
             text_parts = []
             tool_use_parts = []
             tool_result_parts = []
+            image_paths = []
 
             for block in content:
                 btype = block.get("type", "")
                 if btype == "text":
                     text_parts.append(block.get("text", ""))
+                elif btype == "image" and VISION:
+                    path = _save_image_block(block)
+                    if path:
+                        image_paths.append(path)
                 elif btype == "tool_use":
                     tool_use_parts.append(block)
                 elif btype == "tool_result":
@@ -839,6 +958,15 @@ def convert_messages(body):
                     # Include tool name context if we can find it
                     messages.append({"role": "tool", "content": result_content})
 
+            # Text plus pictures (vision mode): a content list the chat template
+            # turns into image tokens; the files ride along under "_images".
+            elif image_paths:
+                text = "\n".join(p for p in text_parts if p)
+                parts = [{"type": "image"} for _ in image_paths]
+                if text.strip():
+                    parts.append({"type": "text", "text": text})
+                messages.append({"role": role, "content": parts, "_images": image_paths})
+
             # Regular message with just text
             else:
                 text = "\n".join(p for p in text_parts if p)
@@ -848,10 +976,10 @@ def convert_messages(body):
     return messages
 
 
-def tokenize_messages(messages, tools=None):
+def tokenize_messages(messages, tools=None, add_generation_prompt=True):
     """Apply chat template and tokenize, with optional tool definitions."""
     kwargs = {
-        "add_generation_prompt": True,
+        "add_generation_prompt": add_generation_prompt,
         "tokenize": True,
     }
     if tools:
@@ -1042,6 +1170,214 @@ def optimize_for_code(body):
     return body
 
 
+# ─── Batch engine (MLX_BATCH) ────────────────────────────────────────────────
+#
+# 2026-09-16 bake-off: four browser agents sharing this server ran only 1.12x
+# (Gemma) and 1.00x (Qwen 3.8) faster than one agent at a time. Two causes:
+#   1. generate_lock + a single-threaded HTTPServer: agents took turns.
+#   2. The one global prompt cache above was never reused on either model —
+#      Gemma's first layer is a RotatingKVCache (treated as unsafe to trim) and
+#      Qwen 3.8's is an ArraysCache (no .offset) — so EVERY turn re-prefilled
+#      the whole conversation.
+#
+# MLX_BATCH=N (N >= 1) replaces both with one scheduler thread that owns the
+# model and drives mlx_lm's BatchGenerator:
+#   - up to N requests decode together; new ones join between steps;
+#   - an LRU of prompt caches keyed by token prefix (mlx_lm LRUPromptCache), so
+#     each conversation resumes from its own last prompt instead of from zero.
+#     The snapshot is taken at the END of the prompt, before the Gemma
+#     thinking-skip suffix, because the next turn's prompt starts with exactly
+#     those tokens (the skip tokens never appear in history).
+# MLX_BATCH=1 is "prefix cache only, one at a time". MLX_BATCH=0 (default) keeps
+# the original stream_generate path untouched.
+BATCH_SIZE = env_int("MLX_BATCH", 0)
+PREFIX_CACHE_GB = float(os.environ.get("MLX_PREFIX_CACHE_GB") or 8)
+PREFIX_CACHE_ENTRIES = env_int("MLX_PREFIX_CACHE_ENTRIES", 16)
+
+
+class BatchEngine:
+    KEY = "model"
+
+    def __init__(self, size):
+        import queue
+        from mlx_lm.models.cache import LRUPromptCache
+        self.size = size
+        self.inbox = queue.Queue()
+        self.lru = LRUPromptCache(max_size=PREFIX_CACHE_ENTRIES,
+                                  max_bytes=int(PREFIX_CACHE_GB * GB))
+        self.thread = threading.Thread(target=self._loop, name="batch-engine", daemon=True)
+        self.thread.start()
+
+    def submit(self, prompt, suffix, max_tokens, temperature, on_text=None, pin=False):
+        """Blocking. prompt+suffix are token lists; the prompt cache is saved at
+        the prompt/suffix boundary. Returns (text, gen_tokens, finish, reused)."""
+        req = {"prompt": list(prompt), "suffix": list(suffix or []),
+               "max_tokens": max_tokens, "temp": temperature, "on_text": on_text,
+               "done": threading.Event(), "text": "", "gen": 0,
+               "finish": "end_turn", "reused": 0, "error": None, "pin": pin}
+        self.inbox.put(req)
+        req["done"].wait()
+        if req["error"] is not None:
+            raise req["error"]
+        return req["text"], req["gen"], req["finish"], req["reused"]
+
+    def _prefill(self, tokens, cache):
+        """Plain chunked prefill into a single-sequence cache. Done here rather
+        than inside BatchGenerator because a cache extracted from a batch
+        mid-prompt comes back truncated once Gemma's 1024-token sliding window
+        has rotated (mlx_lm 0.31.2), and resuming from it produced garbage."""
+        from mlx_lm.generate import generation_stream
+        with mx.stream(generation_stream):
+            x = mx.array(tokens)
+            for i in range(0, len(tokens), PREFILL_SIZE):
+                model(x[None, i:i + PREFILL_SIZE], cache=cache)
+                mx.eval([c.state for c in cache])
+                mx.clear_cache()
+
+    def _admit(self, bg, req, live):
+        prompt, suffix = req["prompt"], req["suffix"]
+        if not suffix:
+            # generation needs >= 1 input token after the cached part
+            prompt, suffix = prompt[:-1], prompt[-1:]
+        t0 = time.time()
+        cache, rest = self.lru.fetch_nearest_cache(self.KEY, prompt)
+        if cache is None:
+            cache, rest = make_prompt_cache(model), prompt
+        hit = len(prompt) - len(rest)
+        if rest:
+            self._prefill(rest, cache)
+            # The batch merges a COPY of this cache, so the object itself can be
+            # stored; fetch_nearest_cache deep-copies on the way out.
+            # A conversation's FIRST prompt (system + task) is pinned: agents
+            # that trim their history keep that exact prefix forever, so it is
+            # the one entry still matching after the rest stops lining up.
+            self.lru.insert_cache(self.KEY, list(prompt), cache,
+                                  cache_type="system" if req["pin"] else "user")
+        req["reused"] = hit
+        sampler = make_sampler(temp=req["temp"] if req["temp"] and req["temp"] > 0 else 0.0)
+        (uid,) = bg.insert_segments(
+            segments=[[list(suffix)]], max_tokens=[req["max_tokens"]], caches=[cache],
+            all_tokens=[list(prompt)], samplers=[sampler])
+        det = tokenizer.detokenizer
+        det.reset()
+        live[uid] = {"req": req, "det": det, "tf": ThinkingFilter(), "t0": t0}
+        log(f"  [batch] +req uid={uid} cached={len(prompt)} reused={hit} "
+            f"prefilled={len(rest)} in {time.time() - t0:.1f}s active={len(live)}")
+
+    def _emit(self, st, chunk):
+        chunk = st["tf"].feed(chunk)
+        if chunk:
+            st["req"]["text"] += chunk
+            if st["req"]["on_text"]:
+                try:
+                    st["req"]["on_text"](chunk)
+                except Exception:
+                    pass
+
+    def _finish(self, st, error=None):
+        req = st["req"]
+        tail = st["tf"].flush()
+        if tail:
+            req["text"] += tail
+            if req["on_text"]:
+                try:
+                    req["on_text"](tail)
+                except Exception:
+                    pass
+        req["error"] = error
+        req["done"].set()
+
+    def _loop(self):
+        import queue
+        from mlx_lm.generate import BatchGenerator
+        stops = [[t] for t in sorted(getattr(tokenizer, "eos_token_ids", None) or
+                                     [tokenizer.eos_token_id])]
+        bg = BatchGenerator(model, stop_tokens=stops,
+                            completion_batch_size=self.size,
+                            prefill_batch_size=max(1, min(2, self.size)),
+                            prefill_step_size=PREFILL_SIZE)
+        live = {}
+        while True:
+            try:
+                block = not live
+                while True:
+                    req = self.inbox.get(block=block, timeout=None if block else 0)
+                    block = False
+                    try:
+                        self._admit(bg, req, live)
+                    except Exception as e:
+                        req["error"] = e
+                        req["done"].set()
+            except queue.Empty:
+                pass
+            if not live:
+                continue
+            try:
+                _, gen_rs = bg.next()
+                for r in gen_rs:
+                    st = live.get(r.uid)
+                    if st is None:
+                        continue
+                    if r.finish_reason != "stop":
+                        st["det"].add_token(r.token)
+                    st["req"]["gen"] += 1
+                    if r.finish_reason is not None:
+                        st["det"].finalize()
+                        self._emit(st, st["det"].last_segment)
+                        st["req"]["finish"] = "max_tokens" if r.finish_reason == "length" else "end_turn"
+                        el = time.time() - st["t0"]
+                        log(f"  [batch] done uid={r.uid} {st['req']['gen']} tok in {el:.1f}s "
+                            f"(reused {st['req']['reused']}) active={len(live) - 1} "
+                            f"lru={len(self.lru)}/{self.lru.nbytes / GB:.1f}GB")
+                        del live[r.uid]
+                        self._finish(st)
+                    else:
+                        self._emit(st, st["det"].last_segment)
+                if not live:
+                    release_transients(" [batch idle]")
+            except Exception as e:
+                import traceback
+                traceback.print_exc(file=sys.stderr)
+                log(f"  [batch] engine error, failing {len(live)} request(s): {e}")
+                for st in live.values():
+                    self._finish(st, e)
+                live.clear()
+                try:
+                    bg.close()
+                except Exception:
+                    pass
+                self.lru = type(self.lru)(max_size=PREFIX_CACHE_ENTRIES,
+                                          max_bytes=int(PREFIX_CACHE_GB * GB))
+                bg = BatchGenerator(model, stop_tokens=stops,
+                                    completion_batch_size=self.size,
+                                    prefill_batch_size=max(1, min(2, self.size)),
+                                    prefill_step_size=PREFILL_SIZE)
+                release_transients(" [batch reset]")
+
+
+_engine = None
+
+
+def batch_engine():
+    return _engine
+
+
+def start_batch_engine():
+    """Start the engine if MLX_BATCH is set and every cache layer can batch."""
+    global _engine
+    if BATCH_SIZE < 1 or VISION:
+        return None
+    unbatchable = [type(c).__name__ for c in make_prompt_cache(model) if not hasattr(c, "merge")]
+    if unbatchable or KV_BITS:
+        log(f"MLX_BATCH={BATCH_SIZE} requested but this model can't batch "
+            f"({sorted(set(unbatchable)) or 'KV quantization on'}) — using the single-request path")
+        return None
+    _engine = BatchEngine(BATCH_SIZE)
+    log(f"Batch engine: up to {BATCH_SIZE} requests at once, prefix cache "
+        f"{PREFIX_CACHE_ENTRIES} entries / {PREFIX_CACHE_GB:g}GB")
+    return _engine
+
+
 # ─── Generation ──────────────────────────────────────────────────────────────
 
 _first_request = True
@@ -1058,6 +1394,33 @@ def count_prompt_tokens(body):
     return len(tokenize_messages(convert_messages(body), tools=llm_tools))
 
 
+def cacheable_prefix_len(messages, llm_tools, token_ids):
+    """How much of this prompt the NEXT turn's prompt will start with.
+
+    Chat templates often end the generation prompt with tokens that never
+    appear once the turn is in history — Qwen 3.x adds an empty
+    <think></think>, Gemma 4 adds its thought-channel opener — so caching the
+    whole prompt would never match again. Render the same conversation with a
+    placeholder assistant turn and keep only the common prefix.
+    """
+    try:
+        probe = tokenize_messages(
+            # the placeholder assistant turn must be followed by a user turn:
+            # Qwen templates render the LAST assistant turn with its think
+            # block and every earlier one without.
+            list(messages) + [{"role": "assistant", "content": "\u2063probe"},
+                              {"role": "user", "content": "\u2063probe"}],
+            tools=llm_tools, add_generation_prompt=False)
+    except Exception:
+        return len(token_ids)
+    n = 0
+    for a, b in zip(token_ids, probe):
+        if a != b:
+            break
+        n += 1
+    return n
+
+
 def generate_response(body, on_start=None, on_text=None):
     """Run MLX inference and return Anthropic-formatted response.
 
@@ -1066,6 +1429,9 @@ def generate_response(body, on_start=None, on_text=None):
     on_text fires with each thinking-filtered text chunk as it is generated.
     """
     global _first_request
+
+    # Did Claude Code accept the tool calls we repaired last turn?
+    tool_repair.note_tool_results(body)
 
     # In browser mode, strip Claude Code bloat before inference.
     # Otherwise, auto-detect Claude Code coding sessions and apply code mode.
@@ -1126,18 +1492,44 @@ def generate_response(body, on_start=None, on_text=None):
     if llm_tools:
         log(f"  Tools: {len(llm_tools)} ({', '.join(t['function']['name'] for t in llm_tools[:5])}{'...' if len(llm_tools) > 5 else ''})")
 
+    if VISION:
+        t0 = time.time()
+        if on_start:
+            on_start(0)
+        # optional maker sampling (top_p/top_k/min_p/presence_penalty), only when the client sends it
+        sampling = {k: body[k] for k in ("top_p", "top_k", "min_p", "presence_penalty") if body.get(k) is not None}
+        full_text, gen_tokens, finish_reason = generate_vision(messages, max_tokens, temperature, on_text, sampling)
+        return _finish_response(body, messages, llm_tools, max_tokens, temperature,
+                                full_text, gen_tokens, finish_reason, 0, t0)
+
     # Tokenize (with tools if present)
     token_ids = tokenize_messages(messages, tools=llm_tools)
 
     # Pre-fill an empty thinking block so the model skips its reasoning chain entirely.
     # Gemma 4 generates 300-500 thinking tokens per request by default — this cuts them out.
+    skip = []
     if SUPPRESS_THINKING and "gemma" in MODEL_PATH.lower():
         skip = tokenizer.encode("<|channel>thought\n<channel|>", add_special_tokens=False)
-        token_ids = list(token_ids) + list(skip)
         log(f"  Thinking suppressed (+{len(skip)} prefill tokens)")
+    history_ids = list(token_ids)
+    token_ids = history_ids + list(skip)
 
     prompt_tokens = len(token_ids)
     log(f"  Prompt: {prompt_tokens} tokens")
+
+    engine = batch_engine()
+    if engine is not None:
+        if on_start:
+            on_start(prompt_tokens)
+        t0 = time.time()
+        keep = cacheable_prefix_len(messages, llm_tools, history_ids)
+        full_text, gen_tokens, finish_reason, cache_hit_len = engine.submit(
+            history_ids[:keep], history_ids[keep:] + list(skip), max_tokens, temperature,
+            on_text=on_text,
+            pin=sum(1 for m in messages if m.get("role") != "system") == 1)
+        return _finish_response(body, messages, llm_tools, max_tokens, temperature,
+                                full_text, gen_tokens, finish_reason, prompt_tokens, t0,
+                                skip=skip, engine=engine)
 
     # ─── Prompt cache: reuse KV for shared prefix tokens ───
     global _prompt_cache, _cached_token_prefix
@@ -1262,6 +1654,18 @@ def generate_response(body, on_start=None, on_text=None):
         _prompt_cache = None
         _cached_token_prefix = None
 
+    return _finish_response(body, messages, llm_tools, max_tokens, temperature,
+                            full_text, gen_tokens, finish_reason, prompt_tokens, t0,
+                            skip=skip, engine=None, gen_kwargs=gen_kwargs)
+
+
+
+def _finish_response(body, messages, llm_tools, max_tokens, temperature,
+                     full_text, gen_tokens, finish_reason, prompt_tokens, t0,
+                     skip=(), engine=None, gen_kwargs=None):
+    """Parse a finished generation into an Anthropic message (tool calls,
+    retry on a garbled tool call, schema-filtered inputs)."""
+    anthropic_tools = body.get("tools", [])
     elapsed = time.time() - t0
     tps = gen_tokens / elapsed if elapsed > 0 else 0
     log(f"  Generated: {gen_tokens} tokens in {elapsed:.1f}s ({tps:.1f} tok/s)")
@@ -1281,33 +1685,64 @@ def generate_response(body, on_start=None, on_text=None):
     # llm_tools guard: a request with no tools can never need a tool-call
     # retry — without it, chat answers containing '```json' etc. triggered
     # a pointless (and confusing) re-generation.
-    if llm_tools and not tool_calls and any(p in remaining_text.lower() for p in tool_intent_phrases):
+    # A fenced code block is the model SHOWING code (a final answer that
+    # prints the config.json it wrote), not calling a tool — unless the block
+    # is JSON naming one of the request's tools. 2026-11-19 scoreboard: t07's
+    # finished answer contained ```json {"name": "demo-app"...}```, every reply
+    # was treated as a garbled call and retried, and the session looped until
+    # its 15-minute timeout.
+    tool_names = {t.get("name", "").lower() for t in (body.get("tools") or [])}
+
+    def _fence_is_call(m):
+        try:
+            obj = json.loads(m.group(2))
+        except ValueError:
+            return False
+        return isinstance(obj, dict) and str(obj.get("name", "")).lower() in tool_names
+
+    intent_text = re.sub(r"```(\w*)\n(.*?)```",
+                         lambda m: m.group(0) if _fence_is_call(m) else "",
+                         remaining_text, flags=re.S)
+    if llm_tools and not tool_calls and any(p in intent_text.lower() for p in tool_intent_phrases):
         log(f"  Tool intent detected but parser missed it. Raw text (400 chars): {remaining_text[:400]!r}")
+        retries_used = 0
         for retry in range(MAX_TOOL_RETRIES):
+            retries_used = retry + 1
             log(f"  Retry {retry+1}/{MAX_TOOL_RETRIES}: tool intent detected but no valid tool call, re-prompting")
             retry_messages = messages + [
                 {"role": "assistant", "content": full_text},
                 {"role": "user", "content": (
                     "Your previous response tried to call a tool but the format was wrong. "
-                    "Please call the tool now using EXACTLY this format:\n"
-                    '<tool_call>\n{"name": "TOOL_NAME", "arguments": {"param": "value"}}\n</tool_call>\n'
-                    "Do NOT use <parameter=...> tags inside tool_call. Use pure JSON with \"arguments\" key."
+                    "Please call the tool now using EXACTLY this format, with the real tool name "
+                    f"(one of: {', '.join(sorted(t.get('name', '') for t in (body.get('tools') or [])))}):\n"
+                    '<tool_call>\n{"name": "Bash", "arguments": {"command": "ls"}}\n</tool_call>\n'
+                    "Do NOT use <parameter=...> tags inside tool_call. Use pure JSON with \"arguments\" key. "
+                    "If you were not trying to call a tool, repeat your answer without any tool call."
                 )}
             ]
             retry_tokens = tokenize_messages(retry_messages, tools=llm_tools)
             log(f"  Retry prompt: {len(retry_tokens)} tokens")
 
-            retry_text = ""
-            retry_gen = 0
-            retry_tf = ThinkingFilter()
-            with generate_lock:
-                for response in stream_generate(
-                    model=model, tokenizer=tokenizer, prompt=retry_tokens,
-                    max_tokens=max_tokens, **gen_kwargs,
-                ):
-                    retry_text += retry_tf.feed(response.text)
-                    retry_gen = response.generation_tokens
-            retry_text += retry_tf.flush()
+            if engine is not None:
+                retry_text, retry_gen, _, _ = engine.submit(
+                    list(retry_tokens), skip, max_tokens, temperature)
+            else:
+                # A FRESH cache: the request's own cache already holds the
+                # first attempt, and prefilling the retry prompt on top of it
+                # generated from stale KV state.
+                retry_text = ""
+                retry_gen = 0
+                retry_tf = ThinkingFilter()
+                retry_kwargs = dict(gen_kwargs, prompt_cache=make_prompt_cache(model))
+                with generate_lock:
+                    for response in stream_generate(
+                        model=model, tokenizer=tokenizer, prompt=retry_tokens,
+                        max_tokens=max_tokens, **retry_kwargs,
+                    ):
+                        retry_text += retry_tf.feed(response.text)
+                        retry_gen = response.generation_tokens
+                    release_transients(" [retry]")
+                retry_text += retry_tf.flush()
 
             retry_text = clean_response(retry_text)
             retry_calls, retry_remaining = parse_tool_calls(retry_text)
@@ -1320,6 +1755,13 @@ def generate_response(body, on_start=None, on_text=None):
                 break
             else:
                 log(f"  Retry {retry+1} failed, still no valid tool call")
+        tool_repair.log_failure({
+            "model": MODEL_PATH, "kind": "unparsed_tool_call",
+            "retries": retries_used, "recovered_by_retry": bool(tool_calls),
+            "events": [{"code": "unparsed_tool_call",
+                        "repaired": bool(tool_calls), "via": "retry"}],
+            "raw_text": full_text[-4000:],
+        })
 
     # Build content blocks
     content_blocks = []
@@ -1336,39 +1778,34 @@ def generate_response(body, on_start=None, on_text=None):
         # response is "(No output)", and silently discards the tool_use blocks
         # that follow. Drop the empty text block entirely.
 
-        # Build a {tool_name: allowed_input_keys} map from the request schema
-        # so we can drop any extra keys the model hallucinated. Claude Code
-        # 2.1 silently rejects a tool_use response whose input has fields not
-        # declared in the tool's input_schema (e.g. Qwen 2.5 likes to add a
-        # "description" field next to "command" for Bash).
-        # Note: anthropic_tools here is the (possibly filtered) tool list
-        # the request actually sent — we must rebuild from `body["tools"]`
-        # to honor any code-mode trimming applied earlier in this function.
+        # Check every call against its real input_schema and fix what can be
+        # fixed without guessing (tool_repair.py). Claude Code 2.1 silently
+        # rejects a tool_use whose input has undeclared fields, a relative
+        # file_path, wrong types... and the session stalls.
+        # Note: rebuild from `body["tools"]` to honor any code-mode trimming.
         current_tools = body.get("tools", []) or anthropic_tools or []
-        tool_schemas = {}
-        for atool in current_tools:
-            schema = atool.get("input_schema") or {}
-            props = schema.get("properties") or {}
-            tool_schemas[atool.get("name", "")] = set(props.keys())
-        if os.environ.get("MLX_DEBUG_RESPONSE"):
-            log(f"  TOOL SCHEMAS: {tool_schemas}")
+        cwd = tool_repair.find_cwd(body)
 
         for tc in tool_calls:
             tool_id = f"toolu_{uuid.uuid4().hex[:24]}"
-            raw_input = tc["arguments"] if isinstance(tc.get("arguments"), dict) else {}
-            allowed = tool_schemas.get(tc["name"])
-            if allowed is not None:
-                filtered = {k: v for k, v in raw_input.items() if k in allowed}
-                dropped = [k for k in raw_input if k not in allowed]
-                if dropped:
-                    log(f"  Filtered extra input keys for {tc['name']}: {dropped}")
-                tool_input = filtered
-            else:
-                tool_input = raw_input
+            name, tool_input, events = tool_repair.repair_tool_call(
+                tc["name"], tc.get("arguments"), current_tools, cwd)
+            if events:
+                log(f"  Tool repair {tc['name']}: {[e['code'] for e in events]}")
+                record = {
+                    "model": MODEL_PATH, "kind": "tool_call", "tool_use_id": tool_id,
+                    "cwd": cwd,
+                    "tool_in": tc["name"], "tool_out": name,
+                    "args_in": tc.get("arguments"), "args_out": tool_input,
+                    "events": events, "raw_text": full_text[-4000:],
+                }
+                tool_repair.log_failure(record)
+            tool_repair.track(tool_id, {"model": MODEL_PATH, "cwd": cwd, "tool_out": name,
+                                        "args_out": tool_input, "events": events})
             content_blocks.append({
                 "type": "tool_use",
                 "id": tool_id,
-                "name": tc["name"],
+                "name": name,
                 "input": tool_input,
             })
         finish_reason = "tool_use"
@@ -1390,7 +1827,6 @@ def generate_response(body, on_start=None, on_text=None):
             "output_tokens": gen_tokens,
         }
     }
-
 
 # ─── HTTP Handler ────────────────────────────────────────────────────────────
 
@@ -1741,7 +2177,11 @@ class AnthropicHandler(BaseHTTPRequestHandler):
             # to the edge is this box?" without attaching to the process.
             # mx_peak_gb is the honest one; see mem_snapshot on why not rss.
             payload = {"status": "ok", "model": MODEL_PATH,
-                       "prefill_size": PREFILL_SIZE}
+                       "prefill_size": PREFILL_SIZE,
+                       "batch": BATCH_SIZE if batch_engine() else 0}
+            if batch_engine():
+                payload["prefix_cache"] = {"entries": len(batch_engine().lru),
+                                           "gb": round(batch_engine().lru.nbytes / GB, 2)}
             payload.update(mem_snapshot())
             send_json(self, 200, payload)
         else:
@@ -1776,7 +2216,15 @@ if __name__ == "__main__":
     print(f"  ANTHROPIC_API_KEY=sk-local")
     print()
 
-    server = HTTPServer(("127.0.0.1", PORT), AnthropicHandler)
+    # With the batch engine, each request needs its own handler thread so
+    # several can wait on the engine at once. Without it, stay single-threaded:
+    # the legacy path's global prompt cache is not safe under concurrency.
+    if start_batch_engine() is not None:
+        ThreadingHTTPServer.daemon_threads = True
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), AnthropicHandler)
+        print(f"Batch engine: {BATCH_SIZE} at once, threaded HTTP")
+    else:
+        server = HTTPServer(("127.0.0.1", PORT), AnthropicHandler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -40,7 +40,24 @@ def _loadable(path):
     return out if r.returncode == 0 and os.path.exists(out) else None
 
 
+_ATTACHED = re.compile(r"\[attached file: ([^\]]+)\]")
+
+
 def find_images(text):
+    # Moonstone sends a dropped or + attached file as "[attached file: /path]" (2026-10-16: these
+    # were never recognized, so no local or cloud model ever got a Moonstone picture)
+    marked = [m.strip() for m in _ATTACHED.findall(text)]
+    if marked:
+        rest, imgs = _find_images(_ATTACHED.sub(" ", text))
+        pics = [p for p in marked if p.lower().endswith(IMAGE_EXTS) and os.path.exists(p)]
+        others = [p for p in marked if p not in pics]
+        if others:   # a non-picture attachment: hand the model its path to open with Read
+            rest = (rest + " " + " ".join(f"(attached file: {p})" for p in others)).strip()
+        return rest, [_loadable(p) for p in pics] + imgs
+    return _find_images(text)
+
+
+def _find_images(text):
     """(text without the picture paths, [picture paths the model can load])."""
     images, kept, last = [], [], 0
     for m in _TOKEN.finditer(text):

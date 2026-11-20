@@ -1,0 +1,94 @@
+{
+  "run": "sb-2026-11-19-easy-ccl",
+  "suite": "easy",
+  "adapter": "command",
+  "harness_version": "1.1.0",
+  "interpreter": {
+    "python_version": "3.14.5",
+    "python_implementation": "CPython",
+    "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "min_python_required": "3.10",
+    "meets_min_python": true
+  },
+  "started_utc": "2026-11-19T19:10:39Z",
+  "load_s": 0.0,
+  "tasks": {
+    "t01_create_run": {
+      "pass": true,
+      "seconds": 68.4,
+      "detail": "",
+      "error": ""
+    },
+    "t02_fix_bug": {
+      "pass": true,
+      "seconds": 103.3,
+      "detail": "",
+      "error": ""
+    },
+    "t03_rename_across_files": {
+      "pass": true,
+      "seconds": 252.7,
+      "detail": "",
+      "error": ""
+    },
+    "t04_extract_value": {
+      "pass": true,
+      "seconds": 51.8,
+      "detail": "",
+      "error": ""
+    },
+    "t05_find_marker": {
+      "pass": true,
+      "seconds": 56.1,
+      "detail": "",
+      "error": ""
+    },
+    "t06_precise_append": {
+      "pass": true,
+      "seconds": 114.4,
+      "detail": "",
+      "error": ""
+    },
+    "t07_write_json": {
+      "pass": true,
+      "seconds": 900.0,
+      "detail": "",
+      "error": "TimeoutExpired: Command 'CLAUDE_CONFIG_DIR=/var/folders/6w/5fk6fkf17bdd7vfgn49t85hh0000gn/T/ccl-sb-ccl-wmplfdkc/claude-config ANTHROPIC_BASE_URL=http://127.0.0.1:4021 ANTHROPIC_API_KEY=local DISABLE_AUTOUPDATER=1 DISABLE_TELEMETRY=1 claude -p '(Working directory: /Users/dtribe/Desktop/PROJECTS/agent12/sandboxes/sb-2026-11-19-easy-ccl/t07_write_json)\n\nCreate config.json containing exactly these settings: name \"demo-app\", port 3000, debug false, tags [\"web\", \"local\"].' --permission-mode bypassPermissions --strict-mcp-config --model claude-sonnet-4-6' timed out after 900 seconds"
+    },
+    "t08_tricky_escapes": {
+      "pass": true,
+      "seconds": 123.7,
+      "detail": "",
+      "error": ""
+    },
+    "t09_count_files": {
+      "pass": true,
+      "seconds": 78.8,
+      "detail": "",
+      "error": ""
+    },
+    "t10_extract_constant": {
+      "pass": true,
+      "seconds": 104.6,
+      "detail": "",
+      "error": ""
+    },
+    "t11_csv_sum": {
+      "pass": true,
+      "seconds": 116.1,
+      "detail": "",
+      "error": ""
+    },
+    "t12_delete_right_file": {
+      "pass": true,
+      "seconds": 61.5,
+      "detail": "",
+      "error": ""
+    }
+  },
+  "model": "models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16 [ccl]",
+  "dialect": "n/a",
+  "backend": "command",
+  "prompt_file": "",
+  "score": "12/12"
+}

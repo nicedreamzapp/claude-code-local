@@ -1,0 +1,31 @@
+{
+ "rows_verified": 2,
+ "rows_unverified": 0,
+ "by_class": {
+  "type_bool_from_str": 2
+ },
+ "by_model": {
+  "donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16": 2
+ },
+ "repaired_and_accepted": 2,
+ "runs": [
+  {
+   "file": "scoreboard/results/2026-11-19/easy-ccl.json",
+   "arm": "ccl",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "scoreboard/results/2026-11-19/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "scoreboard/results/2026-11-19/easy-plain.json",
+   "arm": "plain",
+   "score": "9/12",
+   "contended": false
+  }
+ ]
+}

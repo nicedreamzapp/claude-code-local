@@ -8,14 +8,21 @@
 #
 # Focused on the local-AI stack, NOT the business — no firm knowledge loaded.
 
+# Same 55GB model as Qwen 3.8 Heretic: pause Song Forge (after any customer
+# song finishes) so the two never fight over memory. It comes back on close.
+source "$HOME/Desktop/PROJECTS/Local AI Setup/launchers/lib/local-common.sh"
+pause_songforge_while_running
+
 cd "$HOME/Desktop/PROJECTS/Local AI Setup" 2>/dev/null || cd "$HOME"
 
 export AGENT_TITLE="Local AI"
-export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-MLX-bf16"
+export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
 export AGENT_BACKEND="mlx"
 export AGENT_DIALECT="native"
 export AGENT_LEASE_NAME="agent-localai"
-export AGENT_LEASE_GB="56"
+# The memory guard never grants more than ~50GB to a non-Song-Forge job, so 56
+# hung for 10 minutes and failed. 48 matches Qwen 3.8 Heretic.
+export AGENT_LEASE_GB="48"
 export AGENT_TEMP="0"
 
 exec "${AGENT_PYTHON:-$HOME/.local/mlx-server/bin/python3}" \

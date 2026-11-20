@@ -36,6 +36,12 @@ if curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null | grep -q '"ace_up"
   echo ""
   echo "  ■ Song Forge stopped — to resume Song Forge, just close this terminal."
   echo ""
+  # Never cut off a paying customer's song: wait for running jobs to finish.
+  while curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null \
+        | grep -Eq '"(jobs_running|queue_depth)": *[1-9]'; do
+    echo "  a customer song is rendering, waiting for it to finish..."
+    sleep 10
+  done
   launchctl bootout "gui/$(id -u)/com.nicedreamz.songforge-m5-stack" 2>/dev/null
   for port in 8001 8767 9420; do
     p=$(lsof -nP -iTCP:$port -sTCP:LISTEN -t 2>/dev/null | head -1)
@@ -51,7 +57,9 @@ if curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null | grep -q '"ace_up"
   # the clean-exit trap already handled it.
   LAUNCHER_PID=$$
   UID_NUM=$(id -u)
-  nohup bash -c '
+  # setsid: its own process group, so Moonstone closing the model (which stops the whole
+  # group) can't take this watcher down with it and leave Song Forge off (2026-10-16)
+  nohup /usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' bash -c '
     while kill -0 '"$LAUNCHER_PID"' 2>/dev/null; do sleep 2; done
     sleep 2
     if ! curl -s -m 3 http://127.0.0.1:8767/api/status >/dev/null 2>&1; then
@@ -66,7 +74,7 @@ fi
 cd "$HOME/Desktop/PROJECTS/ineedhemp website" 2>/dev/null || cd "$HOME"
 
 export AGENT_TITLE="Qwen 3.8 Heretic"
-export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-MLX-bf16"
+export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
 export AGENT_BACKEND="mlx"
 export AGENT_DIALECT="native"
 # forge_guard caps any non-Song-Forge reservation at ~50GB, so ask for 48 —
@@ -77,12 +85,11 @@ export AGENT_LEASE_NAME="agent-qwen38"
 export AGENT_LEASE_GB="48"
 
 # Firm knowledge (store / invoice / email / shipping), refreshed each launch.
-FIRM_KNOWLEDGE="$HOME/Desktop/PROJECTS/Local AI Setup/agent/firm-knowledge.md"
-cp "$HOME/Desktop/PROJECTS/ineedhemp website/CLAUDE.md" "$FIRM_KNOWLEDGE" 2>/dev/null
-export AGENT_PROMPT_FILE="$FIRM_KNOWLEDGE"
+# 11/15 speed: no full CLAUDE.md copy (its hard rules and rules-file table are already in the
+# map) and the short map. Start-up read went from ~21.6k to ~10.7k tokens.
+export AGENT_MAP="short"
 export AGENT_TEMP="0"
 
-echo "  loading the model (~50 GB, give it a minute)..."
 "${AGENT_PYTHON:-$HOME/.local/mlx-server/bin/python3}" \
   "$HOME/Desktop/PROJECTS/Local AI Setup/agent/agent.py"
 # (no exec — so the trap runs and Song Forge comes back when you quit)

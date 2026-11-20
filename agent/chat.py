@@ -36,7 +36,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 BASE = os.getenv("CHAT_URL", "http://127.0.0.1:9420").rstrip("/")
-MODEL = os.getenv("CHAT_MODEL", os.path.expanduser("~/.cache/huggingface/hub/gemma-4-31b-it-abliterated-VL-mlx-bf16"))
+MODEL = os.getenv("CHAT_MODEL", os.path.expanduser("~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"))
 TEMP = float(os.getenv("CHAT_TEMP", "0.7"))
 MAX_TOKENS = int(os.getenv("CHAT_MAX_TOKENS", "2048"))
 # One system message only — this server 404s when handed two of them.
@@ -279,7 +279,7 @@ class LocalChatEngine:
         return reply
 
 
-BANNER = f"""{A.BOLD}  {A.TITLE}{A.OFF}  {A.DIM}· plain chat, no tools{A.OFF}
+BANNER = f"""{A.BOLD}  {A.TITLE}{A.OFF}  {A.DIM}· talk, or drop in a picture{A.OFF}
   {A.DIM}/exit  /reset  /context  /think  /model  /system  /resume  /sessions{A.OFF}
   {A.DIM}paste lands in the box · Return sends · ⌃J newline · ↑ history{A.OFF}
 """
@@ -339,7 +339,17 @@ def main():
 def session(engine):
     chat_store.prune(MODEL)
     print(BANNER)
-    recent = chat_store.sessions(MODEL, limit=1)
+    # A Moonstone window keeps ONE conversation per chat (MOONSTONE_CHAT_ID from the dock): after the dock unloads an
+    # idle local model and restarts it on the next message, the thread picks up where it left off (Matt 10/26)
+    import re as _re
+    chat_id = _re.sub(r"[^\w-]", "", os.environ.get("MOONSTONE_CHAT_ID", ""))[:64]
+    moon = (chat_store.ROOT / f"{chat_store._slug(MODEL)}--moonstone-{chat_id}.jsonl") if chat_id else None
+    if moon:
+        n = engine.restore(moon) if moon.exists() else 0
+        engine.session = moon
+        if n:
+            print(A.c(f"  picked up this chat's {n} earlier messages", A.DIM))
+    recent = None if moon else chat_store.sessions(MODEL, limit=1)
     if recent:
         _p, _mtime, _n, _first = recent[0]
         print(A.c(f"  last conversation: {_n} messages, {_ago(_mtime)} "
@@ -356,6 +366,9 @@ def session(engine):
             return
         if line == "/reset":
             engine.reset()
+            if moon:   # same chat, fresh thread: empty its file so a later reload doesn't bring the old one back
+                moon.unlink(missing_ok=True)
+                engine.session = moon
             print(A.c("  conversation cleared", A.DIM))
             continue
         if line == "/context":

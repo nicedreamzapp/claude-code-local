@@ -225,3 +225,60 @@ force_restart_mlx_server() {
 
   _start_mlx_server "$desired" "$msg"
 }
+
+# Pause Song Forge while a full-precision model runs, and put it back after.
+#
+# 2026-09-16: Gemma 4 31B moved from a 16GB 4-bit copy (which had lost its
+# vision) to the full bf16 build with vision, ~62GB. forge_guard caps any
+# non-Song-Forge seat at ~50GB, so, like Qwen 3.8 Heretic, the big launchers
+# stop Song Forge while they run. A song already rendering is allowed to
+# finish first; the mini takes new customer songs in the meantime.
+#
+# The nohup'd guardian watches THIS shell's pid, which `exec` keeps, so Song
+# Forge comes back however the launcher ends: quit, ^C, or closing the window.
+SONGFORGE_PLIST="$HOME/Library/LaunchAgents/com.nicedreamz.songforge-m5-stack.plist"
+pause_songforge_while_running() {
+  curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null | grep -q '"ace_up"' || return 0
+
+  local i busy
+  for i in $(seq 1 60); do
+    busy="$(curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null \
+      | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("queue_depth", 0) + d.get("jobs_running", 0))' 2>/dev/null)"
+    [ "${busy:-0}" = "0" ] && break
+    [ "$i" = "1" ] && echo "  A Song Forge song is rendering, letting it finish first..."
+    sleep 5
+  done
+
+  echo "  ■ Song Forge paused while this model runs — it comes back when you close this window."
+  launchctl bootout "gui/$(id -u)/com.nicedreamz.songforge-m5-stack" 2>/dev/null
+  local port p
+  for port in 8001 8767 9420; do
+    p=$(lsof -nP -iTCP:$port -sTCP:LISTEN -t 2>/dev/null | head -1)
+    [ -n "$p" ] && kill "$p" 2>/dev/null
+  done
+  sleep 3
+
+  local launcher_pid=$$ uid_num
+  uid_num=$(id -u)
+  # setsid: its own process group, so Moonstone closing the model (which stops the whole
+  # group) can't take this watcher down with it and leave Song Forge off (2026-10-16)
+  nohup /usr/bin/perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' bash -c '
+    while kill -0 '"$launcher_pid"' 2>/dev/null; do sleep 2; done
+    pkill -f "mlx-native-server/server.py" 2>/dev/null
+    sleep 2
+    if ! curl -s -m 3 http://127.0.0.1:8767/api/status >/dev/null 2>&1; then
+      launchctl bootstrap "gui/'"$uid_num"'" "'"$SONGFORGE_PLIST"'" 2>/dev/null \
+        || launchctl load "'"$SONGFORGE_PLIST"'" 2>/dev/null
+      launchctl start com.nicedreamz.songforge-m5-stack 2>/dev/null
+    fi
+  ' >/dev/null 2>&1 &
+  disown
+}
+
+# NOTE 11/15: since 11/12 this points at Qwen 3.8 27B Heretic VL bf16 (Gemma 4 31B was deleted on Matt's
+# go); the variable keeps its old name so the launchers that use it keep working.
+# The full-precision Gemma 4 31B with vision (converted 2026-09-16 from
+# null-space/gemma-4-31b-it-abliterated, the same weights the old 4-bit copy
+# was made from). mlx-lm drops the vision tower on load, so text launchers use
+# it unchanged; mlx-vlm sees images with it.
+GEMMA4_VL_MODEL="$HOME/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"

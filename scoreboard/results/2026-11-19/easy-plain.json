@@ -1,0 +1,101 @@
+{
+ "run": "sb-2026-11-19-easy-plain",
+ "suite": "easy",
+ "adapter": "command",
+ "harness_version": "1.1.0",
+ "interpreter": {
+  "python_version": "3.14.5",
+  "python_implementation": "CPython",
+  "executable": "/opt/homebrew/opt/python@3.14/bin/python3.14",
+  "min_python_required": "3.10",
+  "meets_min_python": true
+ },
+ "started_utc": "2026-11-19T21:02:54Z",
+ "load_s": 0.0,
+ "tasks": {
+  "t01_create_run": {
+   "pass": true,
+   "seconds": 185.4,
+   "detail": "",
+   "error": ""
+  },
+  "t02_fix_bug": {
+   "pass": false,
+   "seconds": 87.0,
+   "detail": "",
+   "error": ""
+  },
+  "t03_rename_across_files": {
+   "pass": false,
+   "seconds": 92.5,
+   "detail": "",
+   "error": ""
+  },
+  "t04_extract_value": {
+   "pass": true,
+   "seconds": 57.4,
+   "detail": "",
+   "error": ""
+  },
+  "t05_find_marker": {
+   "pass": true,
+   "seconds": 56.5,
+   "detail": "",
+   "error": ""
+  },
+  "t06_precise_append": {
+   "pass": true,
+   "seconds": 64.2,
+   "detail": "",
+   "error": ""
+  },
+  "t07_write_json": {
+   "pass": true,
+   "seconds": 68.7,
+   "detail": "",
+   "error": ""
+  },
+  "t08_tricky_escapes": {
+   "pass": true,
+   "seconds": 87.0,
+   "detail": "",
+   "error": ""
+  },
+  "t09_count_files": {
+   "pass": true,
+   "seconds": 61.6,
+   "detail": "",
+   "error": ""
+  },
+  "t10_extract_constant": {
+   "pass": false,
+   "seconds": 74.0,
+   "detail": "",
+   "error": ""
+  },
+  "t11_csv_sum": {
+   "pass": true,
+   "seconds": 69.5,
+   "detail": "",
+   "error": ""
+  },
+  "t12_delete_right_file": {
+   "pass": true,
+   "seconds": 72.3,
+   "detail": "",
+   "error": ""
+  }
+ },
+ "model": "/Users/dtribe/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a",
+ "dialect": "n/a",
+ "backend": "command",
+ "prompt_file": "",
+ "score": "9/12",
+ "wall_s": 976.8,
+ "arm": "plain",
+ "claude_code": "2.1.310 (Claude Code)",
+ "other_jobs": [],
+ "contended": false,
+ "repairs": 0,
+ "tool_failure_records": []
+}
