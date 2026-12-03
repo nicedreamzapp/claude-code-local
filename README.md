@@ -12,7 +12,7 @@
 curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/main/install.sh | bash
 ```
 
-Mac and Linux. Windows is [one PowerShell line](#-on-linux-or-a-windows-pc). On a Mac, Linux or Windows, type `exit` in Claude Code, then `keep going`, and the same conversation carries on.
+That's the Mac and Linux install. Windows is [one PowerShell line](#-on-linux-or-a-windows-pc). When Claude runs out, type `exit` to leave Claude Code, then type `keep going` in the same terminal, and your conversation carries on with a local model.
 
 **How-to guides and docs: [nicedreamzapp.github.io/claude-code-local](https://nicedreamzapp.github.io/claude-code-local/)**
 
@@ -27,7 +27,7 @@ Models on Hugging Face: [18 MLX builds at huggingface.co/divinetribe](https://hu
 
 🆕 **Qwen 4 watch:** Alibaba says Qwen 4 is coming. The day the weights land we test it inside Claude Code and add it here, with real speed and scores. ⭐ Star or watch the repo to catch it. [The plan](#-qwen-4-in-claude-code-local)
 
-**[Agent-12](https://nicedreamzapp.github.io/agent12/) score** for the model setup picks on a 96 GB Mac, Qwen 3.8 27B: **12/12 easy, 7/8 hard**.
+**[Agent-12](https://nicedreamzapp.github.io/agent12/) score** for Qwen 3.8 27B, the model setup installs on a 96 GB Mac: **12/12 easy, 7/8 hard**.
 <sub>Scored in Agent-12's own harness, not inside Claude Code. [How the models compare](#-pick-your-ai)</sub>
 
 </div>
@@ -36,13 +36,11 @@ Models on Hugging Face: [18 MLX builds at huggingface.co/divinetribe](https://hu
 
 <div align="center">
 
-# 🧠⚡ Claude Code Local
+### 🧠⚡ No cloud. No API key. No waiting.
 
-### Claude Code, running on your own Mac. No cloud. No API key. No waiting.
+**Your own computer runs the AI · Claude Code works exactly like it always does · nothing leaves your machine**
 
-**Your Mac's chip runs the AI · Claude Code works exactly like it always does · nothing leaves your computer**
-
-**Now on Linux and Windows too, same Claude Code, same privacy, your own machine doing the work. [Phones are next.](#-where-this-is-going)**
+**Built on Mac first, now on Linux and Windows too. [Phones are next.](#-where-this-is-going)**
 
 <a href="https://github.com/hesreallyhim/awesome-claude-code"><img src="https://img.shields.io/badge/Mentioned_in-Awesome_Claude_Code-fc60a8?style=for-the-badge&logo=awesomelists&logoColor=white&labelColor=1f2328" alt="Mentioned in Awesome Claude Code"></a>
 
@@ -57,7 +55,7 @@ Models on Hugging Face: [18 MLX builds at huggingface.co/divinetribe](https://hu
 
 </div>
 
-**In one sentence:** a small Python server ([`proxy/server.py`](proxy/server.py)) runs open AI models on your Mac's chip with Apple's MLX and answers Claude Code in Anthropic's own API format, so Claude Code works with no cloud model and no API key.
+**In one sentence:** a small Python server ([`proxy/server.py`](proxy/server.py)) runs open AI models on your Mac's chip with Apple's MLX (llama.cpp on Linux and Windows) and answers Claude Code in Anthropic's own API format, so Claude Code works with no cloud model and no API key.
 
 Ran out of Claude usage or hit a rate limit mid-task? [Start here](#-hit-your-claude-code-usage-limit),
 it takes one command to keep working on a local model.
@@ -110,10 +108,10 @@ the [usage limit FAQ](#-usage-limit-faq) and the
 
 Once it's running, [the local-first family](#-the-local-first-family) takes it off the keyboard: your browser, your voice, your phone, all on the same machine.
 
-### 🔋 Out of Claude credits? Keep going.
+### 🔋 How `keep going` works
 
-When Claude runs out, type **`exit`** in Claude Code, then **`keep going`**. You get a short menu,
-and **the same conversation carries on** with whichever model you pick:
+After `exit`, typing **`keep going`** gives you a short menu, and **the same conversation carries
+on** with whichever model you pick:
 
 - ☁️ **Free cloud models** from OpenRouter (add a free key, see below)
 - 💻 **Models on your machine**: on a Mac, the lineup below sized to fit your memory; on Linux and
@@ -140,7 +138,7 @@ Want a reminder at the bottom of every Claude window? Point your status line at
 `scripts/statusline-keepgoing.sh`. It says *"💡 Out of Claude credits? Type exit, then keep going to
 carry on with a free or local model."*
 
-It can also happen automatically. Add one hook to Claude Code and, the moment you hit your usage
+On a Mac it can also happen automatically. Add one hook to Claude Code and, the moment you hit your usage
 limit, a new window opens in the same folder and carries on without a menu, free cloud model first,
 then one on your Mac. Setup and limits are in [Automatic keep going](docs/AUTO-HANDOFF.md).
 
@@ -167,7 +165,7 @@ Claude Code's language directly, so there's **nothing in the middle**, and that'
 
 ### 💻 What you need
 
-- 🍎 A Mac with **Apple Silicon** (M1 or newer)
+- 🍎 A Mac with **Apple Silicon** (M1 or newer). On Linux or Windows, see [below](#-on-linux-or-a-windows-pc)
 - 🐍 **Python 3.12** (setup installs it for you)
 - 🤖 **Claude Code**: the installer adds it if it is missing (`curl -fsSL https://claude.ai/install.sh | bash`)
 
@@ -237,11 +235,8 @@ curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/mai
 Every piece is its own repo with its own one-line installer and uninstaller, so you can take one
 and leave the rest.
 
-**Add-ons (macOS).** After the model is set up, setup offers a menu of add-ons. Each is its own repo,
-installed by that repo's own one-line installer: `voice` ([NarrateClaude](https://github.com/nicedreamzapp/NarrateClaude)),
-`browser` ([browser-agent](https://github.com/nicedreamzapp/browser-agent)), `phone` ([claude-screen-to-phone](https://github.com/nicedreamzapp/claude-screen-to-phone)),
-`remote` ([FiaOS](https://github.com/nicedreamzapp/FiaOS)), `moonstone` ([Moonstone](https://github.com/nicedreamzapp/moonstone))
-and `failover` ([claude-failover](https://github.com/nicedreamzapp/claude-failover)). Skip the menu:
+**Picking add-ons on a Mac.** After the model is set up, setup shows a menu of the add-ons above.
+To skip the menu, name the ones you want:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/main/install.sh | bash -s -- --with voice,browser,phone
@@ -315,7 +310,7 @@ You need **git**, **Python 3**, and **Claude Code** installed. When it finishes,
 
 On Windows the installer then offers the add-ons that run there, each installed by its own repo's
 installer: **moonstone** ([Moonstone](https://github.com/nicedreamzapp/moonstone)), **browser**
-([browser-broker](https://github.com/nicedreamzapp/browser-agent)), **remote**
+([browser-agent](https://github.com/nicedreamzapp/browser-agent)), **remote**
 ([FiaOS](https://github.com/nicedreamzapp/FiaOS)), **terminal**
 ([Trinidad Head](https://github.com/nicedreamzapp/trinidad-head)) and **voice**
 ([NarrateClaude](https://github.com/nicedreamzapp/NarrateClaude)). To skip the menu, set
@@ -471,7 +466,7 @@ on your hardware. If Claude Code on your own Mac was the part you wanted, this i
 
 ### 🔒 Your code stays home
 
-**Your code never leaves your Mac.** No cloud model, no tracking, no "anonymous analytics".
+**Your code never leaves your computer.** No cloud model, no tracking, no "anonymous analytics".
 
 The launchers switch off Claude Code's own background internet traffic with Anthropic's documented
 settings (thanks [@tadrianonet](https://github.com/tadrianonet), PR #32):
@@ -568,7 +563,7 @@ We especially love hearing from people on older or smaller Macs about which mode
 [@zwolf25](https://github.com/zwolf25). What each of them fixed is in
 the [full guide](docs/FULL-GUIDE.md#-credits).
 
-Vision model tests run at full precision on a 512GB M5 Ultra, results published here. Sponsors on [GitHub Sponsors](https://github.com/sponsors/nicedreamzapp) get to pick what's tested next.
+The model table above was measured on an M5 Max. Full-precision vision tests run on a 512 GB M5 Ultra, with results published here. Sponsors on [GitHub Sponsors](https://github.com/sponsors/nicedreamzapp) get to pick what's tested next.
 
 
 <img src="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s07-rule.svg" width="100%" alt="">
