@@ -553,7 +553,7 @@ What this repo adds is an MLX-native server tuned for Apple Silicon and for the 
 
 Projects people have built on top of Claude Code Local. Thank you for sharing them.
 
-- **[claude-local-kit](https://github.com/JustJinoIT/claude-local-kit)** by [@JustJinoIT](https://github.com/JustJinoIT): a memory recall hook that adds only the memory lines related to each prompt. On a 16 GB MacBook Air with our server, it raised correct answers from 7 to 36 out of 45 in his blind-graded test ([method and logs](https://github.com/JustJinoIT/claude-local-kit/tree/main/bench), [discussion](https://github.com/nicedreamzapp/claude-code-local/discussions/100)).
+- **[claude-local-kit](https://github.com/JustJinoIT/claude-local-kit)** by [@JustJinoIT](https://github.com/JustJinoIT): a memory recall hook that adds only the memory lines related to each prompt. On a 16 GB MacBook Air with our server, it raised correct answers from 7 to 36 out of 45 in a blind-graded test ([method and logs](https://github.com/JustJinoIT/claude-local-kit/tree/main/bench), [discussion](https://github.com/nicedreamzapp/claude-code-local/discussions/100)).
 
 Built something on top of it? Post it in [Discussions](https://github.com/nicedreamzapp/claude-code-local/discussions) and we'll add it here.
 
