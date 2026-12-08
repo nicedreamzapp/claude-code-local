@@ -361,7 +361,7 @@ Every number below was measured by us on an M5 Max (128 GB), except the rows mar
 
 | | Model | What we measured | Good for |
 |---|---|---|---|
-| 🌼 | **DaisyRose 27B** (bf16) | [Head-to-head vs Qwen 3.8 27B](https://nicedreamzapp.github.io/agent12/) (Nov 20): 94.9 vs 88.2, tools 89 vs 70, coding 97 vs 100, vision 100 vs 100, long context 100 vs 100 | **Our pick.** Coding, pictures, long agent work; 32 GB Macs and up |
+| 🌼 | **DaisyRose 27B** (bf16) | [Head-to-head vs Qwen 3.8 27B](https://nicedreamzapp.github.io/agent12/) (Nov 20): 94.9 vs 88.2, tools 89 vs 70, coding 97 vs 100, vision 100 vs 100, long context 100 vs 100 | **Our pick.** Coding, pictures, long agent work. bf16 on 96 GB Macs, `daisy` (8-bit) on 64 GB, `daisy-4bit` on 32 GB |
 | 🖋️ | **Inkling 2 Mini** (8-bit) | Community-measured, not by us yet: about 23 to 27 tok/s with plain MLX on 48 to 64 GB Macs ([M1 Max test](https://blog.nickleghorn.com/2026/11/28/benchmark-test-inkling-2-mini-on-ollama-mlx-on-the-2021-m1-macbook-pro/), [Mac mini test](https://modelfit.io/blog/inkling-2-mini-mac-benchmark/)) | Pictures, 32 GB Macs |
 | 🆕 | **Qwen 4 35B-A3B** (4-bit MoE) | Community-measured, not by us yet: about 78 tok/s with MLX and 100% tool calls on an M5 Max 64 GB ([qwen4-mac-bench](https://github.com/eppser/qwen4-mac-bench)) | Fast replies, 64 GB Macs |
 | 🟣 | **Qwen 3.8 27B** | Agent-12 with the DFlash 2 drafter (8-bit, Sep 19): 12/12 easy in 122 s, 7/8 hard in 401 s, 20-29 tok/s inside the harness ([writeup](https://github.com/nicedreamzapp/agent12/blob/main/writeups/qwen38_dflash_rerun.md)). Browser test (Sep 16, bf16): 8/8 | Careful coding and pictures, 96 GB Macs |
