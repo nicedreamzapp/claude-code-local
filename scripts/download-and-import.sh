@@ -3,6 +3,11 @@
 #
 # Usage:
 #   bash scripts/download-and-import.sh                  # default Gemma 4 31B
+#   bash scripts/download-and-import.sh daisy            # DaisyRose 27B, 8-bit (our pick)
+#   bash scripts/download-and-import.sh daisy-bf16       # DaisyRose 27B, full bf16 (what we run)
+#   bash scripts/download-and-import.sh daisy-4bit       # DaisyRose 27B, 4-bit (32 GB Macs)
+#   bash scripts/download-and-import.sh inkling          # Inkling 2 Mini (Thinking Machines)
+#   bash scripts/download-and-import.sh qwen4            # Qwen 4 35B-A3B MoE, 4-bit
 #   bash scripts/download-and-import.sh qwen             # Qwen 3.8 27B, 8-bit
 #   bash scripts/download-and-import.sh gemma12          # Gemma 4 12B
 #   bash scripts/download-and-import.sh hermes           # Hermes 4 14B (text only, 4-bit)
@@ -20,7 +25,40 @@ if [ ! -x "$MLX_PYTHON" ]; then
   exit 1
 fi
 
+# Vision builds whose architecture mlx-lm can't load (the server runs them
+# through mlx-vlm) are only downloaded into the Hugging Face cache.
+FETCH_ONLY=0
+
 case "${1:-}" in
+  daisy|daisyrose)
+    # RadixArk's DaisyRose 27B, an RL fine-tune of Qwen 3.8 27B. Our pick.
+    # https://huggingface.co/RadixArk/DaisyRose-27B
+    MODEL="${MLX_MODEL:-netprojects/DaisyRose-27B-MLX-8bit}"
+    LABEL="DaisyRose 27B, 8-bit (~30 GB, 64 GB Macs)"
+    FETCH_ONLY=1
+    ;;
+  daisy-bf16|daisyrose-bf16)
+    MODEL="${MLX_MODEL:-netprojects/DaisyRose-27B-MLX-bf16}"
+    LABEL="DaisyRose 27B, bf16 (~56 GB, 96 GB Macs)"
+    FETCH_ONLY=1
+    ;;
+  daisy-4bit|daisyrose-4bit)
+    MODEL="${MLX_MODEL:-mlx-community/DaisyRose-27B-4bit}"
+    LABEL="DaisyRose 27B, 4-bit (~16 GB, 32 GB Macs)"
+    FETCH_ONLY=1
+    ;;
+  inkling|inkling2|inkling-mini)
+    # https://huggingface.co/thinkingmachines/Inkling-2-Mini
+    MODEL="${MLX_MODEL:-lmstudio-community/Inkling-2-Mini-MLX-8bit}"
+    LABEL="Inkling 2 Mini, 8-bit (~18 GB, 32 GB Macs)"
+    FETCH_ONLY=1
+    ;;
+  qwen4|qwen4-35b|35b)
+    # https://huggingface.co/Qwen/Qwen4-35B-A3B
+    MODEL="${MLX_MODEL:-mlx-community/Qwen4-35B-A3B-4bit}"
+    LABEL="Qwen 4 35B-A3B MoE, 4-bit (~32 GB, 64 GB Macs)"
+    FETCH_ONLY=1
+    ;;
   qwen|qwen38|27b)
     # https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-8bit
     MODEL="${MLX_MODEL:-lmstudio-community/Qwen3.8-27B-MLX-8bit}"
@@ -73,6 +111,20 @@ esac
 echo "=== Downloading $LABEL ==="
 echo "    HuggingFace ID: $MODEL"
 echo ""
+
+if [ "$FETCH_ONLY" = "1" ]; then
+  "$MLX_PYTHON" -c "import mlx_vlm" 2>/dev/null || "$MLX_PYTHON" -m pip install --quiet --upgrade mlx-vlm
+  "$MLX_PYTHON" - <<PY
+from huggingface_hub import snapshot_download
+print("Downloading $MODEL ...")
+snapshot_download("$MODEL")
+print("Done.")
+PY
+  echo ""
+  echo "=== DONE! Start the server with:"
+  echo "    MLX_MODEL=$MODEL bash scripts/start-mlx-server.sh"
+  exit 0
+fi
 
 "$MLX_PYTHON" - <<PY
 from mlx_lm.utils import load
