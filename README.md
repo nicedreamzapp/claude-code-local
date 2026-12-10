@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://www.youtube.com/watch?v=XNSdQtlTwWo"><img src="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/587a5449e6f497cd51fc9e1cbc0ce5ee05237368/assets/readme/promo-video-thumb.jpg" width="640" alt="Watch the video: Claude Code Local, an AI that runs on your own computer, free, private and offline"></a>
-
-<a href="https://www.youtube.com/watch?v=a9vtBSl_j_o"><img src="https://img.youtube.com/vi/a9vtBSl_j_o/hqdefault.jpg" width="640" alt="Watch the demo: hit your Claude Code limit, type exit, keep going on a local model"></a>
-
 # Claude Code Local: hit your limit? Keep going.
 
 **Claude Code, running on your own computer when your Claude usage runs out. Same tools, same project, no API key.**
+
+<a href="https://youtu.be/1SsXcPZ0HgQ"><img src="https://img.youtube.com/vi/1SsXcPZ0HgQ/maxresdefault.jpg" width="640" alt="Watch the race: 8 local models, 36 real business jobs, Qwen4 35B-A3B wins"></a>
+
+<sub>The model race in 1:14. Made with the <a href="https://github.com/nicedreamzapp/story-forge">Story Forge</a> pipeline.</sub>
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/main/install.sh | bash
@@ -25,14 +25,20 @@ This repo: ⭐ **3,644** stars · models on Hugging Face: [21 MLX builds at hugg
 
 **Using it at work or school? [Add yourself to the list](ADOPTERS.md).**
 
-🌼 **Our pick right now: [DaisyRose 27B](https://huggingface.co/RadixArk/DaisyRose-27B) by RadixArk**, the model we run every day. 🆕 **Qwen 4 35B-A3B and Inkling 2 Mini** now install with one line. [How](#-qwen-4-and-inkling-in-claude-code-local)
-
-**[Agent-12](https://nicedreamzapp.github.io/agent12/) score** for Qwen 3.8 27B, the model setup installs on a 96 GB Mac: **12/12 easy, 7/8 hard**.
-<sub>Scored in Agent-12's own harness, not inside Claude Code. [How the models compare](#-pick-your-ai)</sub>
-
 </div>
 
 <br>
+
+### 🏁 Our everyday model now: Qwen4 35B-A3B
+
+We raced 8 local models through **36 real business jobs** in 2 rounds (20 jobs, then 16): 6 builds of Qwen4 35B-A3B, DaisyRose 27B and Inkling 2 Mini. **Claude Opus 5.5** judged every answer.
+
+| | Score | Speed |
+|---|:---:|---|
+| 🥇 **Qwen4 35B-A3B** (Qwen's official FP8, converted to MLX mxfp8) | **94.3%** | about **7x faster** than DaisyRose |
+| DaisyRose 27B (our pick before the race) | 86.7% | |
+
+Qwen4 35B-A3B replaced DaisyRose as the model we run every day. The race code and every job are public in Agent-12: [suites/business](https://github.com/nicedreamzapp/agent12/tree/main/suites/business), with the full scoreboard at [nicedreamzapp.github.io/agent12](https://nicedreamzapp.github.io/agent12). How to run Qwen4 here today: [Qwen4 in Claude Code Local](#-qwen4-in-claude-code-local).
 
 <div align="center">
 
@@ -75,7 +81,7 @@ Matt Macosko wrote the glue that makes local models usable inside Claude Code. T
 - 🩺 **Doctor**: checks the core (Claude Code, model server, model files, Python, llama.cpp) and every add-on you installed. Mac or Linux: `bash scripts/doctor.sh`. Windows: `powershell -ExecutionPolicy Bypass -File scripts\doctor.ps1`. Add `--fix` / `-Fix` to restart your own service that is down or recreate a missing symlink (it never deletes anything), and `--report` / `-Report` for a privacy-safe block to paste into a bug report.
 - 🎮 **[`launchers/`](launchers/)** with the shared [`launchers/lib/claude-local-common.sh`](launchers/lib/claude-local-common.sh): the double-click modes below.
 
-**Upstream, not mine:** [Claude Code](https://github.com/anthropics/claude-code) (Anthropic), [MLX and mlx-lm](https://github.com/ml-explore/mlx-lm) (Apple), and the models themselves (Google, Qwen, Nous Research and the others credited [below](#-good-builds-from-other-people)). Contributors who fixed things are named at the bottom.
+**Upstream, not mine:** [Claude Code](https://github.com/anthropics/claude-code) (Anthropic), [MLX and mlx-lm](https://github.com/ml-explore/mlx-lm) (Apple), and the models themselves (Qwen, Google, Nous Research and the others credited [below](#-good-builds-from-other-people)). Contributors who fixed things are named at the bottom.
 
 <img src="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s01-rule.svg" width="100%" alt="">
 
@@ -144,6 +150,8 @@ then one on your Mac. Setup and limits are in [Automatic keep going](docs/AUTO-H
 
 > 💡 Free cloud models can get busy later in the day. The models on your Mac are always there.
 
+Watch it work: [hit the limit, type exit, keep going](https://www.youtube.com/watch?v=a9vtBSl_j_o).
+
 <img src="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s02-rule.svg" width="100%" alt="">
 
 <picture><source media="(max-width: 610px), (min-width: 768px) and (max-width: 895px)" srcset="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s03-banner-m.svg"><source media="(max-width: 1149px)" srcset="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s03-banner-mid.svg"><img src="https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/ce65065a5327476e7fc1f6435116bd31c0e0e80d/assets/readme/s03-banner.svg" width="100%" alt="03. Get started. What it is, what you need, how to install"></picture>
@@ -169,30 +177,17 @@ Claude Code's language directly, so there's **nothing in the middle**, and that'
 - 🐍 **Python 3.12** (setup installs it for you)
 - 🤖 **Claude Code**: the installer adds it if it is missing (`curl -fsSL https://claude.ai/install.sh | bash`)
 
-Setup looks at your Mac's memory and picks a model that fits:
+Setup looks at your Mac's memory and picks a model that fits. Qwen4 35B-A3B is not a setup default yet; it is [one extra line](#-qwen4-in-claude-code-local) after setup.
 
-| Your Mac's memory | The model you get |
+| Your Mac's memory | What setup installs |
 |---|---|
-| **Under 16 GB** (8 GB) | 🟡 Qwen 3.5 2B, 8-bit. Reads images, 16K context, server peaks at 4.2 GB. [Small Macs](docs/SMALL-MACS.md) |
-| **16 GB** (MacBook Air, base models) | 🟡 Qwen 3.5 4B, bf16. Reads images, 16K context, server peaks at 10.6 GB. [Small Macs](docs/SMALL-MACS.md) |
-| **32–63 GB** (Pro) | 🟢 Gemma 4 12B |
-| **64–95 GB** (Max) | 🟢 Gemma 4 31B |
-| **96 GB and up** (Max, Ultra) | 🟣 Qwen 3.8 27B, 8-bit. Passed our Claude Code test (write a file, run it, report) in 38 s |
+| **8 GB** | Qwen 3.5 2B, 8-bit, reads images, 16K context |
+| **16 GB** | Qwen 3.5 4B, bf16, reads images, 16K context |
+| **32 to 63 GB** | Gemma 4 12B, 4-bit |
+| **64 to 95 GB** | Gemma 4 31B, 4-bit |
+| **96 GB and up** | Qwen 3.8 27B, 8-bit |
 
-### 💻 On an 8 GB or 16 GB Mac?
-
-`setup.sh` sees it and sets up the small-Mac tier for you: a model that reads files, edits them,
-runs commands and looks at images, with the context capped to what your Mac can hold.
-
-| Your Mac | Model | Server memory, peak | Speed (M4 Pro) |
-|---|---|:---:|:---:|
-| 16 GB | Qwen 3.5 4B, bf16 | 10.6 GB | 22 tok/s |
-| 8 GB | Qwen 3.5 2B, 8-bit | 4.2 GB | 92 tok/s |
-
-Both passed our Claude Code test (read a file, fix a bug with Edit, run a script, describe an
-image). Keep requests to one clear step at a time. Measured numbers, settings and limits:
-[docs/SMALL-MACS.md](docs/SMALL-MACS.md). Running one? Tell us how it goes in
-[#57](https://github.com/nicedreamzapp/claude-code-local/issues/57).
+On 8 and 16 GB Macs, keep requests to one clear step at a time. Measured memory and speed for the small tier: [docs/SMALL-MACS.md](docs/SMALL-MACS.md). Running one? Tell us how it goes in [#57](https://github.com/nicedreamzapp/claude-code-local/issues/57).
 
 ### 🚀 Get started
 
@@ -260,7 +255,7 @@ python3.12 -m venv ~/.local/mlx-server
 ~/.local/mlx-server/bin/pip install mlx-lm
 
 # 2. Pick a model and download it (one time)
-bash scripts/download-and-import.sh gemma   # or 'qwen', 'gemma12', 'hermes'
+bash scripts/download-and-import.sh gemma   # or 'qwen4', 'qwen', 'gemma12', 'hermes'
 
 # 3. Start the server (MLX_SERVER points at the repo copy, since setup.sh didn't install one)
 MLX_MODEL=divinetribe/gemma-4-31b-it-abliterated-4bit-mlx \
@@ -348,48 +343,36 @@ into model calls is our own code, the same hardened translation the Mac build us
 
 ## 🥊 Pick your AI
 
-Same server, same Claude Code. Swap one setting and you swap the brain. Links to every build are just below the table.
+Same server, same Claude Code. Swap one setting and you swap the brain.
 
-**🌼 Our pick right now: [DaisyRose 27B](https://huggingface.co/RadixArk/DaisyRose-27B) by [RadixArk](https://www.radixark.com/blog/daisyrose-27b).**
-It's the model we run every day, at full bf16, for coding, pictures and long agent sessions. RadixArk trained
-it from Qwen 3.8 27B with reinforcement learning on long agent tasks, and in our own head-to-head it beat
-stock Qwen 3.8 27B by 6.7 points, with the biggest jump on tool use (89 vs 70). Thank you, RadixArk; we're
-looking forward to whatever you put out next. Install it: `bash scripts/download-and-import.sh daisy`
-(or `daisy-bf16` on a 96 GB Mac, `daisy-4bit` on a 32 GB one).
+**Our everyday pick: Qwen4 35B-A3B.** It won our 36-job business race at 94.3% (DaisyRose 86.7%, about 7x slower), judged by Claude Opus 5.5. [Scoreboard](https://nicedreamzapp.github.io/agent12) · [race code](https://github.com/nicedreamzapp/agent12/tree/main/suites/business) · [video](https://youtu.be/1SsXcPZ0HgQ)
 
-Every number below was measured by us on an M5 Max (128 GB), except the rows marked community-measured or vendor-reported.
+| Model | Install | Good for |
+|---|---|---|
+| 🥇 **Qwen4 35B-A3B** | `bash scripts/download-and-import.sh qwen4` ([details](#-qwen4-in-claude-code-local)) | Everyday work, pictures, 64 GB Macs and up |
+| Qwen 3.8 27B, 8-bit | what setup installs on 96 GB Macs | Careful coding |
+| Gemma 4 31B / 12B, 4-bit | what setup installs on 32 to 95 GB Macs | Daily coding, the browser agent |
+| Qwen 3.5 4B / 2B | what setup installs on 16 GB and 8 GB Macs | One step at a time on small Macs |
 
-| | Model | What we measured | Good for |
-|---|---|---|---|
-| 🌼 | **DaisyRose 27B** (bf16) | [Head-to-head vs Qwen 3.8 27B](https://nicedreamzapp.github.io/agent12/) (Nov 20): 94.9 vs 88.2, tools 89 vs 70, coding 97 vs 100, vision 100 vs 100, long context 100 vs 100 | **Our pick.** Coding, pictures, long agent work. bf16 on 96 GB Macs, `daisy` (8-bit) on 64 GB, `daisy-4bit` on 32 GB |
-| 🖋️ | **Inkling 2 Mini** (8-bit) | Community-measured, not by us yet: about 23 to 27 tok/s with plain MLX on 48 to 64 GB Macs ([M1 Max test](https://blog.nickleghorn.com/2026/11/28/benchmark-test-inkling-2-mini-on-ollama-mlx-on-the-2021-m1-macbook-pro/), [Mac mini test](https://modelfit.io/blog/inkling-2-mini-mac-benchmark/)) | Pictures, 32 GB Macs |
-| 🆕 | **Qwen 4 35B-A3B** (4-bit MoE) | Community-measured, not by us yet: about 78 tok/s with MLX and 100% tool calls on an M5 Max 64 GB ([qwen4-mac-bench](https://github.com/eppser/qwen4-mac-bench)) | Fast replies, 64 GB Macs |
-| 🟣 | **Qwen 3.8 27B** | Agent-12 with the DFlash 2 drafter (8-bit, Sep 19): 12/12 easy in 122 s, 7/8 hard in 401 s, 20-29 tok/s inside the harness ([writeup](https://github.com/nicedreamzapp/agent12/blob/main/writeups/qwen38_dflash_rerun.md)). Browser test (Sep 16, bf16): 8/8 | Careful coding and pictures, 96 GB Macs |
-| 🟢 | **Gemma 4 31B** (4-bit) | Agent-12: 11/12, 8/8. Browser test (Sep 16): 8/8, about 30% faster than Qwen 3.8 | Daily coding and the browser agent |
-| 🟢 | **Gemma 4 12B** (4-bit) | Not on Agent-12 yet | 32 GB Macs |
-| 🟡 | **Hermes 4 14B** (4-bit) | Not on Agent-12 yet. Runs on a 16 GB Mac ([#54](https://github.com/nicedreamzapp/claude-code-local/issues/54)) | 16 GB MacBooks |
-| ✨ | **Muse Glimmer 30B**, **Nemotron 3 Nano Omni** | Vendor-reported numbers only, until we run them ourselves | Pictures (and audio, for Nemotron) |
+Which model should I run? Our tests are public on **[the Agent-12 leaderboard](https://nicedreamzapp.github.io/agent12/)**. Those scores come from Agent-12's own harness, **not from inside Claude Code**, which sends the model a lot more per turn, so the same model can score and time differently here. Sizes, speeds and memory for every model are in the **[full guide](docs/FULL-GUIDE.md)**.
 
-**Which one should I run?** We test them on real agent tasks in the open:
-**[the Agent-12 leaderboard](https://nicedreamzapp.github.io/agent12/)**. Honest note: those scores
-come from Agent-12's own lean test harness (Anvil), **not from inside Claude Code**. Claude Code
-sends the model a lot more per turn, so the same model can score and time differently here.
+<details>
+<summary>History: the models we ran before Qwen4</summary>
 
-Sizes, speeds and memory needs for every model are in the **[full guide](docs/FULL-GUIDE.md)**.
+DaisyRose 27B (RadixArk) was our everyday model from November until the December race; it beat stock Qwen 3.8 27B 94.9 to 88.2 in our November head-to-head. Before that we ran Qwen 3.8 27B (Agent-12: 12/12 easy, 7/8 hard with the DFlash 2 drafter) and Gemma 4 31B (Agent-12: 11/12, 8/8). DaisyRose and Inkling 2 Mini lost the race and are retired here; their `daisy` and `inkling` shortcuts are still in `scripts/download-and-import.sh` for now.
+
+</details>
 
 ### 🤗 Good builds from other people
 
-These are the original releases and the MLX builds we have run ourselves. Credit to the teams who
+These are the original releases and the MLX builds the installers use. Credit to the teams who
 made them.
 
-- **DaisyRose 27B (RadixArk):** [RadixArk/DaisyRose-27B](https://huggingface.co/RadixArk/DaisyRose-27B) (original) · [RadixArk's write-up](https://www.radixark.com/blog/daisyrose-27b) · [RadixArk GGUF](https://huggingface.co/RadixArk/DaisyRose-27B-GGUF) · [netprojects MLX 8-bit](https://huggingface.co/netprojects/DaisyRose-27B-MLX-8bit) (what `daisy` installs) · [netprojects MLX bf16](https://huggingface.co/netprojects/DaisyRose-27B-MLX-bf16) · [mlx-community 4-bit](https://huggingface.co/mlx-community/DaisyRose-27B-4bit) · [@radixark](https://x.com/radixark)
-- **Inkling 2 Mini (Thinking Machines):** [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-8bit) (what `inkling` installs) · [unsloth GGUF](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF)
-- **Qwen 4 35B-A3B:** [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (original) · [mlx-community 4-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit) (what `qwen4` installs) · [mlx-community 8-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-8bit)
-- **Qwen 3.8 27B:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-8bit) (what `setup.sh` installs) · [mlx-community 8-bit](https://huggingface.co/mlx-community/Qwen3.8-27B-8bit) · [mlx-community bf16](https://huggingface.co/mlx-community/Qwen3.8-27B-bf16) · [incoai DFlash 2 drafter](https://huggingface.co/incoai/Qwen3.8-27B-DFlash2) · [Sharp chat template](https://huggingface.co/peculiar-ragdoll/Qwen-Sharp-Chat-Templates)
-- **Gemma 4:** [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) · [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) · [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) · [mlx-community 31B 4-bit](https://huggingface.co/mlx-community/gemma-4-31b-it-4bit) · [mlx-community 31B 8-bit](https://huggingface.co/mlx-community/gemma-4-31b-it-8bit) · [mlx-community E4B 4-bit](https://huggingface.co/mlx-community/gemma-4-e4b-it-4bit)
+- **Qwen4 35B-A3B:** [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (original) · [mlx-community 4-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit) (what `qwen4` installs) · [mlx-community 8-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-8bit)
+- **Qwen 3.8 27B:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-8bit) (what `setup.sh` installs)
+- **Gemma 4:** [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) · [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it)
+- **Qwen 3.5 (small Macs):** [mlx-community Qwen3.5-4B bf16](https://huggingface.co/mlx-community/Qwen3.5-4B-bf16) · [mlx-community Qwen3.5-2B 8-bit](https://huggingface.co/mlx-community/Qwen3.5-2B-MLX-8bit)
 - **Hermes 4 14B:** [NousResearch/Hermes-4-14B](https://huggingface.co/NousResearch/Hermes-4-14B)
-- **Muse Glimmer 30B:** [meta-models/Muse-Glimmer-30B](https://huggingface.co/meta-models/Muse-Glimmer-30B) · [mlx-community bf16](https://huggingface.co/mlx-community/Muse-Glimmer-30B-bf16)
-- **Nemotron 3 Nano Omni:** [nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16](https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16) · [mlx-community 4-bit](https://huggingface.co/mlx-community/NVIDIA-Nemotron-3-Nano-Omni-30B-A3B-4bit)
 - **Our own abliterated builds:** [huggingface.co/divinetribe](https://huggingface.co/divinetribe)
 
 > ⚠️ **"Abliterated"** models have their built-in refusals turned down. That's not a general upgrade,
@@ -429,18 +412,16 @@ from scratch by the same person who made this project, and it makes long local-A
 
 👉 **[Get Trinidad Head](https://github.com/nicedreamzapp/trinidad-head)** · [project page](https://nicedreamzwholesale.com/software/trinidad-head/)
 
-### 🆕 Qwen 4 and Inkling in Claude Code Local
+### 🆕 Qwen4 in Claude Code Local
 
-**Qwen 4 35B-A3B** (Alibaba's first Qwen 4, a mixture of experts) and **Inkling 2 Mini** (Thinking Machines)
-both read pictures and both install with one line:
+Qwen4 35B-A3B is a mixture of experts that reads pictures. On main today it installs with one line and runs on the same server:
 
 ```bash
-bash scripts/download-and-import.sh qwen4     # Qwen 4 35B-A3B, 4-bit (~32 GB, 64 GB Macs)
-bash scripts/download-and-import.sh inkling   # Inkling 2 Mini, 8-bit (~18 GB, 32 GB Macs)
+bash scripts/download-and-import.sh qwen4                                   # mlx-community 4-bit (~32 GB, 64 GB Macs)
+MLX_MODEL=mlx-community/Qwen4-35B-A3B-4bit bash scripts/start-mlx-server.sh
 ```
 
-The speeds in the table come from other people's tests, linked there, not from ours. We're staying on
-DaisyRose for now and waiting on a dense Qwen 4 27B or 30B, which we'll put through our own tests the day it lands.
+Then open **Claude Local** on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next, and the launchers will default to Qwen4 when they land.
 
 ### 🔭 Where this is going
 
@@ -508,8 +489,8 @@ CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 
 ### ❓ Usage limit FAQ
 
-**Can I run Qwen 4 in Claude Code?**
-Yes. The first one, Qwen 4 35B-A3B, installs with `bash scripts/download-and-import.sh qwen4` ([details](#-qwen-4-and-inkling-in-claude-code-local)). We're waiting on a dense Qwen 4 27B or 30B to put through our own tests; until then our everyday pick is DaisyRose 27B.
+**Can I run Qwen4 in Claude Code?**
+Yes. Qwen4 35B-A3B installs with `bash scripts/download-and-import.sh qwen4` ([details](#-qwen4-in-claude-code-local)). It is the model we run every day: it won our 36-job business race at 94.3%.
 
 **Claude Code says "5-hour limit reached". What can I do?**
 Wait for the reset time it shows, pay for extra usage, or keep working on a local model with this
