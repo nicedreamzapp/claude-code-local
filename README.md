@@ -349,7 +349,7 @@ Same server, same Claude Code. Swap one setting and you swap the brain.
 
 | Model | Install | Good for |
 |---|---|---|
-| 🥇 **Qwen4 35B-A3B** | `bash scripts/download-and-import.sh qwen4` ([details](#-qwen4-in-claude-code-local)) | Everyday work, pictures, 64 GB Macs and up |
+| 🥇 **Qwen4 35B-A3B** | `bash scripts/download-and-import.sh qwen4` (4-bit build; the race winner was the FP8 build converted to MLX mxfp8, coming to main. [Details](#-qwen4-in-claude-code-local)) | Everyday work, pictures, 64 GB Macs and up |
 | Qwen 3.8 27B, 8-bit | what setup installs on 96 GB Macs | Careful coding |
 | Gemma 4 31B / 12B, 4-bit | what setup installs on 32 to 95 GB Macs | Daily coding, the browser agent |
 | Qwen 3.5 4B / 2B | what setup installs on 16 GB and 8 GB Macs | One step at a time on small Macs |
@@ -360,6 +360,8 @@ Which model should I run? Our tests are public on **[the Agent-12 leaderboard](h
 <summary>History: the models we ran before Qwen4</summary>
 
 DaisyRose 27B (RadixArk) was our everyday model from November until the December race; it beat stock Qwen 3.8 27B 94.9 to 88.2 in our November head-to-head. Before that we ran Qwen 3.8 27B (Agent-12: 12/12 easy, 7/8 hard with the DFlash 2 drafter) and Gemma 4 31B (Agent-12: 11/12, 8/8). DaisyRose and Inkling 2 Mini lost the race and are retired here; their `daisy` and `inkling` shortcuts are still in `scripts/download-and-import.sh` for now.
+
+Our earlier promo video: [Claude Code Local, an AI that runs on your own computer](https://www.youtube.com/watch?v=XNSdQtlTwWo).
 
 </details>
 
@@ -373,6 +375,8 @@ made them.
 - **Gemma 4:** [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) · [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it)
 - **Qwen 3.5 (small Macs):** [mlx-community Qwen3.5-4B bf16](https://huggingface.co/mlx-community/Qwen3.5-4B-bf16) · [mlx-community Qwen3.5-2B 8-bit](https://huggingface.co/mlx-community/Qwen3.5-2B-MLX-8bit)
 - **Hermes 4 14B:** [NousResearch/Hermes-4-14B](https://huggingface.co/NousResearch/Hermes-4-14B)
+- **DaisyRose 27B (RadixArk), retired from our pick:** [RadixArk/DaisyRose-27B](https://huggingface.co/RadixArk/DaisyRose-27B) (original) · [RadixArk's write-up](https://www.radixark.com/blog/daisyrose-27b) · [netprojects MLX 8-bit](https://huggingface.co/netprojects/DaisyRose-27B-MLX-8bit) (what `daisy` installs)
+- **Inkling 2 Mini (Thinking Machines), retired from our pick:** [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-8bit) (what `inkling` installs)
 - **Our own abliterated builds:** [huggingface.co/divinetribe](https://huggingface.co/divinetribe)
 
 > ⚠️ **"Abliterated"** models have their built-in refusals turned down. That's not a general upgrade,
@@ -421,7 +425,7 @@ bash scripts/download-and-import.sh qwen4                                   # ml
 MLX_MODEL=mlx-community/Qwen4-35B-A3B-4bit bash scripts/start-mlx-server.sh
 ```
 
-Then open **Claude Local** on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next, and the launchers will default to Qwen4 when they land.
+Leave this window open, then open Claude Local on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next, and the launchers will default to Qwen4 when they land.
 
 ### 🔭 Where this is going
 
@@ -490,7 +494,7 @@ CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 ### ❓ Usage limit FAQ
 
 **Can I run Qwen4 in Claude Code?**
-Yes. Qwen4 35B-A3B installs with `bash scripts/download-and-import.sh qwen4` ([details](#-qwen4-in-claude-code-local)). It is the model we run every day: it won our 36-job business race at 94.3%.
+Yes. `bash scripts/download-and-import.sh qwen4` installs the 4-bit build; the race winner was the FP8 build converted to MLX mxfp8, coming to main. ([details](#-qwen4-in-claude-code-local)). Qwen4 35B-A3B is the model we run every day: the FP8 build won our 36-job business race at 94.3%.
 
 **Claude Code says "5-hour limit reached". What can I do?**
 Wait for the reset time it shows, pay for extra usage, or keep working on a local model with this
