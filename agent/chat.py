@@ -36,7 +36,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 BASE = os.getenv("CHAT_URL", "http://127.0.0.1:9420").rstrip("/")
-MODEL = os.getenv("CHAT_MODEL", os.path.expanduser("~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"))
+MODEL = os.getenv("CHAT_MODEL", os.path.expanduser("~/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"))   # 12/09: was DaisyRose
 TEMP = float(os.getenv("CHAT_TEMP", "0.7"))
 MAX_TOKENS = int(os.getenv("CHAT_MAX_TOKENS", "2048"))
 # One system message only — this server 404s when handed two of them.

@@ -73,7 +73,7 @@ fi
 cd "$HOME/bolt-work/abliteration" 2>/dev/null || cd "$HOME"
 
 export AGENT_TITLE="Qwen 3.8 Heretic"
-export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
+export AGENT_MODEL="/Users/dtribe/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"   # 12/09: Qwen4 via localone (agent.py routes it)
 export AGENT_BACKEND="mlx"
 export AGENT_DIALECT="native"
 # forge_guard caps any non-Song-Forge reservation at ~50GB, so ask for 48 —

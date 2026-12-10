@@ -1,31 +1,776 @@
 {
- "rows_verified": 2,
+ "rows_verified": 4,
  "rows_unverified": 0,
  "by_class": {
+  "bash_nonzero": 2,
   "type_bool_from_str": 2
  },
  "by_model": {
-  "donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16": 2
+  "donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16": 4
  },
  "repaired_and_accepted": 2,
  "runs": [
   {
-   "file": "scoreboard/results/2026-11-19/easy-ccl.json",
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/easy-ccl.json",
    "arm": "ccl",
    "score": "12/12",
    "contended": false
   },
   {
-   "file": "scoreboard/results/2026-11-19/easy-ccl_repair.json",
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/easy-ccl_repair.json",
    "arm": "ccl+repair",
    "score": "12/12",
    "contended": false
   },
   {
-   "file": "scoreboard/results/2026-11-19/easy-plain.json",
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/easy-plain.json",
    "arm": "plain",
    "score": "9/12",
    "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/hard-ccl.json",
+   "arm": "ccl",
+   "score": "2/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-19/hard-plain.json",
+   "arm": "plain",
+   "score": "1/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/easy-ccl.json",
+   "arm": "ccl",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/hard-ccl.json",
+   "arm": "ccl",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-20/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-21/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-22/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-23/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-24/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-25/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-26/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-27/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-28/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-29/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-29/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-29/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-11-30/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-01/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": true
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-02/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-03/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-04/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-05/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-06/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-07/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/easy-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/hard-ccl.json",
+   "arm": "ccl",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": null,
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-08/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/easy-ccl.json",
+   "arm": "ccl",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/hard-ccl.json",
+   "arm": "ccl",
+   "score": "8/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/hard-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "8/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-09/hard-plain.json",
+   "arm": "plain",
+   "score": "0/8",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-10/easy-ccl.json",
+   "arm": "ccl",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-10/easy-ccl_repair.json",
+   "arm": "ccl+repair",
+   "score": "12/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/2026-12-10/easy-plain.json",
+   "arm": "plain",
+   "score": "0/12",
+   "contended": false
+  },
+  {
+   "file": "/Users/dtribe/Desktop/PROJECTS/Local AI Setup/scoreboard/results/_contaminated-2026-11-19/sb-2026-11-19-easy-ccl.json",
+   "arm": null,
+   "score": "12/12",
+   "contended": null
   }
  ]
 }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Qwen 3.8 Heretic — YOUR terminal, running Qwen3.8-27B Heretic (full bf16).
+# Qwen4 35B-A3B — YOUR terminal, running Matt's everyday local model (Qwen4 35B-A3B, MLX mxfp8, via localone; DaisyRose until 12/09).
 # Double-click to launch.
 #
 # Your own agent engine (../agent/agent.py): framed input box, live context %%,
@@ -73,8 +73,8 @@ fi
 
 cd "$HOME/Desktop/PROJECTS/ineedhemp website" 2>/dev/null || cd "$HOME"
 
-export AGENT_TITLE="Qwen 3.8 Heretic"
-export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
+export AGENT_TITLE="Qwen4 35B-A3B"
+export AGENT_MODEL="/Users/dtribe/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"   # 12/09: Qwen4 via localone (agent.py routes it)
 export AGENT_BACKEND="mlx"
 export AGENT_DIALECT="native"
 # forge_guard caps any non-Song-Forge reservation at ~50GB, so ask for 48 —

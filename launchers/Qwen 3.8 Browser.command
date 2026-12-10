@@ -76,8 +76,8 @@ if curl -s -m 3 http://127.0.0.1:8767/api/status 2>/dev/null | grep -q '"ace_up"
 fi
 
 AGENT="$HOME/.local/browser-agent/agent.py"
-MODEL_NAME="${MLX_MODEL_LABEL:-Qwen 3.8 27B}"
-MLX_MODEL_DEFAULT="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
+MODEL_NAME="${MLX_MODEL_LABEL:-Qwen4 35B-A3B}"
+MLX_MODEL_DEFAULT="/Users/dtribe/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"   # 12/09: Qwen4
 
 # Browser mode: force-restart so MLX_BROWSER_MODE=1 is picked up even if a
 # non-browser-mode server is already running.

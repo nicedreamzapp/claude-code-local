@@ -209,15 +209,11 @@ def local_options():
     if os.path.exists(os.path.join(HOME, ".config/free-api/no-local-models")) or big_model_loaded():
         return []
     opts = []
-    gemma = os.path.join(HOME, ".cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a")
-    if os.path.isdir(gemma):
-        opts.append({"label": "Gemma 4 31B on this Mac (local, pauses Song Forge)", "title": "Gemma 4",
-                     "model": gemma, "backend": "mlx", "dialect": "prompted", "gb": "48", "local": True})
-    qwen = glob.glob(os.path.join(HOME, ".cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16"))
-    if qwen:
-        opts.append({"label": "Qwen 3.8 27B on this Mac (local, pauses Song Forge)", "title": "Qwen 3.8",
-                     "model": "donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16", "backend": "mlx",
-                     "dialect": "native", "gb": "48", "local": True})
+    # 12/09: one local option, Matt's everyday model Qwen4 35B-A3B (agent.py routes it to localone :8795)
+    q4 = os.path.join(HOME, ".cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8")
+    if os.path.isdir(q4):
+        opts.append({"label": "Qwen4 35B-A3B on this Mac (local)", "title": "Qwen4 35B-A3B",
+                     "model": q4, "backend": "mlx", "dialect": "native", "gb": "0", "local": True})
     return opts
 
 

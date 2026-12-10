@@ -77,11 +77,17 @@ except ImportError:
 # ─── Config ──────────────────────────────────────────────────────────────────
 
 MODEL_DEFAULT = os.environ.get(
-    "AGENT_MODEL", "donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
+    "AGENT_MODEL", "/Users/dtribe/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"
 )
 BACKEND = os.environ.get("AGENT_BACKEND", "mlx")
 DIALECT = os.environ.get("AGENT_DIALECT", "native")
 BASE_URL = os.environ.get("AGENT_BASE_URL", "").rstrip("/")
+# 12/09: Qwen4 (Matt's everyday model) has no Jinja template and needs its own venv, so it is never loaded in this
+# process: the agent talks to the ONE shared local model (localone :8795, Anthropic API via qwen4_engine), which also
+# owns the memory lease and m5-bigjob.
+QWEN4_VIA_LOCALONE = BACKEND == "mlx" and "Qwen4" in MODEL_DEFAULT
+if QWEN4_VIA_LOCALONE:
+    BACKEND, BASE_URL = "http", os.environ.get("QWEN4_URL", "http://127.0.0.1:8795")
 if "x.ai" in BASE_URL:   # Matt 10/21 11:32 PM: "get rid of grok completely"; paid xAI is never called again
     sys.exit("  Grok/xAI was removed for good on 10/21; pick a free or local model.")
 AUTH_TOKEN = os.environ.get("AGENT_AUTH_TOKEN", "sk-local")
@@ -93,7 +99,7 @@ MAX_TOKENS = int(os.environ.get("AGENT_MAX_TOKENS", "16384"))   # 10/30: 16k for
 # 10/30 ladder: how many skipped repeat calls end a turn (was a hard 3, which ended a looping turn in ~10 calls)
 BLOCK_LIMIT = int(os.environ.get("AGENT_BLOCK_LIMIT", "3"))
 # 10/30 swap mode: a request may wait at the swap tap while a render holds the memory; give reads that long
-HTTP_TIMEOUT = int(os.environ.get("AGENT_HTTP_TIMEOUT", "75"))
+HTTP_TIMEOUT = int(os.environ.get("AGENT_HTTP_TIMEOUT", "900" if QWEN4_VIA_LOCALONE else "75"))   # localone answers in one piece
 TEMP = float(os.environ.get("AGENT_TEMP", "0.3"))
 # 40 was too few: on 2026-10-18 HQ Free (Body Play deploy) and Grok (HQ Free on the mini/PC)
 # both ran 40 tool rounds of real work and stopped mid-task with nothing on screen. The loop

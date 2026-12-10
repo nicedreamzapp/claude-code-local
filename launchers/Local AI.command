@@ -16,7 +16,7 @@ pause_songforge_while_running
 cd "$HOME/Desktop/PROJECTS/Local AI Setup" 2>/dev/null || cd "$HOME"
 
 export AGENT_TITLE="Local AI"
-export AGENT_MODEL="donedynamics/Qwen3.8-27B-heretic-VL-MLX-bf16"
+export AGENT_MODEL="/Users/dtribe/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"   # 12/09: Qwen4 via localone (agent.py routes it)
 export AGENT_BACKEND="mlx"
 export AGENT_DIALECT="native"
 export AGENT_LEASE_NAME="agent-localai"

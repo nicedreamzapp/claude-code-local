@@ -9,7 +9,8 @@ Converts Anthropic tool format <-> the model's native function calling format
 used by Qwen and others).
 
 Pick a model from the lineup with the MLX_MODEL env var:
-    MLX_MODEL=~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a  (default since 2026-09-16: full bf16 with vision; the old 4-bit upload had lost its vision and was deleted)
+    MLX_MODEL=~/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8  (default since 2026-12-09: Qwen4 35B-A3B, Matt's everyday model; served by
+    ~/.local/localone/qwen4_engine.py, which this file execs into, since Qwen4 needs its own venv and chat encoder)
     MLX_MODEL=divinetribe/Llama-3.3-70B-Instruct-abliterated-8bit-mlx    (THE WISE ONE — our own MLX upload)
     MLX_MODEL=mlx-community/Qwen3.5-122B-A10B-4bit                       (THE BEAST)
 
@@ -28,6 +29,12 @@ import time
 import uuid
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
+
+# 12/09: Qwen4 (no Jinja template, needs the qwen4-mlx venv) is served by the ONE shared engine, same Anthropic API.
+_M = os.environ.get("MLX_MODEL", os.path.expanduser("~/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"))
+if "Qwen4" in _M and __name__ == "__main__":
+    _PY = os.path.expanduser("~/.local/qwen4-mlx/bin/python")
+    os.execv(_PY, [_PY, os.path.expanduser("~/.local/localone/qwen4_engine.py"), "serve", "--port", os.environ.get("MLX_PORT", "4000")])
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -56,7 +63,7 @@ def env_int(name, default):
     return int(raw) if raw.strip() else default
 
 
-MODEL_PATH = os.environ.get("MLX_MODEL", os.path.expanduser("~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"))
+MODEL_PATH = os.environ.get("MLX_MODEL", os.path.expanduser("~/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"))
 PORT = env_int("MLX_PORT", 4000)
 KV_BITS = env_int("MLX_KV_BITS", 0)  # Gemma 4 RotatingKVCache doesn't support quantization
 # This used to default to 8192, which quietly TRIPLES peak memory on a long

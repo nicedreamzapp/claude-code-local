@@ -44,9 +44,9 @@ MLX_PY = os.path.expanduser(os.environ.get("MLX_PYTHON", "~/.local/mlx-server/bi
 PLAIN_PY = os.path.expanduser(os.environ.get("PLAIN_PYTHON", "~/.local/ccl-plain-venv/bin/python3"))
 MEM_CLIENT = os.path.expanduser("~/SongForgeM5/mem_client.py")
 HOLD_LEASE = REPO / "launchers" / "lib" / "hold_mem_lease.py"
-DEFAULT_MODEL = os.path.expanduser(
-    "~/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16"
-    "/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a")
+# 12/09: Matt's everyday model Qwen4 35B-A3B (DaisyRose deleted). The ccl arms run it through proxy/server.py, which
+# hands Qwen4 to ~/.local/localone/qwen4_engine.py; stock mlx_lm.server (the "plain" arm) has no qwen4_moe yet.
+DEFAULT_MODEL = os.path.expanduser("~/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8")
 MODEL_PORT, ROUTER_PORT = 4021, 3466
 ARMS = ["plain", "ccl", "ccl+repair"]
 

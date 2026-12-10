@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/lib/local-common.sh"
 
 AGENT="$HOME/.local/browser-agent/agent.py"
-MODEL_NAME="${MLX_MODEL_LABEL:-Qwen 3.8 27B}"
+MODEL_NAME="${MLX_MODEL_LABEL:-Qwen4 35B-A3B}"
 # Full bf16 with vision since 2026-09-16 (~62GB), so Song Forge pauses while it runs.
 MLX_MODEL_DEFAULT="$GEMMA4_VL_MODEL"
 export MLX_LEASE_GB="${MLX_LEASE_GB:-48}"

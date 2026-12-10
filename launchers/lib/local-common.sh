@@ -87,6 +87,7 @@ resolve_mlx_model() {
 
 _stop_mlx_server() {
   pkill -f "mlx-native-server/server.py" 2>/dev/null || true
+  pkill -f "qwen4_engine.py serve --port 4000" 2>/dev/null || true   # 12/09: Qwen4 runs as the shared engine
   local i
   for i in $(seq 1 15); do
     if ! lsof -i :4000 >/dev/null 2>&1; then
@@ -281,4 +282,6 @@ pause_songforge_while_running() {
 # null-space/gemma-4-31b-it-abliterated, the same weights the old 4-bit copy
 # was made from). mlx-lm drops the vision tower on load, so text launchers use
 # it unchanged; mlx-vlm sees images with it.
-GEMMA4_VL_MODEL="$HOME/.cache/huggingface/hub/models--donedynamics--Qwen3.8-27B-heretic-VL-MLX-bf16/snapshots/71c53db66b6a7ad02b6fa29b618e9cb02e2bf43a"
+# 12/09: Matt's everyday model is Qwen4 35B-A3B (MLX mxfp8, vision); DaisyRose was deleted. agent.py sends it to
+# localone (:8795); the :4000 server (proxy/server.py) execs qwen4_engine.py for it.
+GEMMA4_VL_MODEL="$HOME/.cache/huggingface/hub/Qwen4-35B-A3B-FP8-MLX-mxfp8"
