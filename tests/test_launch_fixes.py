@@ -458,3 +458,21 @@ def test_billing_tag_dropped_from_system_prompt():
     assert server.system_text(tag + "\nYou are a helper.") == "You are a helper."
     assert server.system_text("plain prompt") == "plain prompt"
     assert server.system_text(None) == ""
+
+
+def test_billing_tag_dropped_everywhere():
+    tag = "x-anthropic-billing-header: cc_version=2.1.331.cbc; cc_entrypoint=sdk-cli;"
+    # tag sharing a block with the real prompt keeps the prompt
+    assert server.system_text([{"type": "text", "text": tag + "\nBe brief."}]) == "Be brief."
+    # a system prompt that is only the tag produces no system message
+    out = server.convert_messages({"system": [{"type": "text", "text": tag}],
+                                   "messages": [{"role": "user", "content": "hi"}]})
+    assert out[0]["role"] == "user"
+    # the llama.cpp server drops it too
+    import importlib, sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "portable"))
+    portable = importlib.import_module("portable_server")
+    msgs = portable.convert_messages_openai({"system": [{"type": "text", "text": tag},
+                                                        {"type": "text", "text": "Be brief."}],
+                                             "messages": [{"role": "user", "content": "hi"}]})
+    assert msgs[0] == {"role": "system", "content": "Be brief."}

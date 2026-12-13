@@ -1293,11 +1293,17 @@ def system_text(system):
     never see it (the same fix as CLAUDE_CODE_ATTRIBUTION_HEADER=0, applied for
     every client)."""
     if isinstance(system, list):
-        parts = [b.get("text", "") for b in system
-                 if isinstance(b, dict) and b.get("type") == "text"]
+        blocks = [b.get("text", "") for b in system
+                  if isinstance(b, dict) and b.get("type") == "text"]
     else:
-        parts = (system or "").split("\n")
-    return "\n".join(p for p in parts if not p.lstrip().startswith(_BILLING_PREFIX))
+        blocks = [system or ""]
+    kept = []
+    for block in blocks:
+        lines = [ln for ln in block.split("\n")
+                 if not ln.lstrip().startswith(_BILLING_PREFIX)]
+        if lines or not block:
+            kept.append("\n".join(lines))
+    return "\n".join(kept)
 
 
 def hoist_system_messages(body):
