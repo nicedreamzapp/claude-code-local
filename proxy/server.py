@@ -1280,6 +1280,26 @@ def _text_of(content):
     return ""
 
 
+_BILLING_PREFIX = "x-anthropic-billing-header:"
+
+
+def system_text(system):
+    """Flatten an Anthropic `system` field to plain text, minus the billing tag.
+
+    Claude Code opens the system prompt with an "x-anthropic-billing-header:
+    cc_version=...;" block whose suffix changes from run to run. It sits at token
+    0, so every change made the prompt cache miss on the whole ~20k-token system
+    prompt. The tag only means something to Anthropic's API, so local models
+    never see it (the same fix as CLAUDE_CODE_ATTRIBUTION_HEADER=0, applied for
+    every client)."""
+    if isinstance(system, list):
+        parts = [b.get("text", "") for b in system
+                 if isinstance(b, dict) and b.get("type") == "text"]
+    else:
+        parts = (system or "").split("\n")
+    return "\n".join(p for p in parts if not p.lstrip().startswith(_BILLING_PREFIX))
+
+
 def hoist_system_messages(body):
     """Move role "system" entries out of messages and into the system prompt.
 
@@ -1321,10 +1341,8 @@ def convert_messages(body, vision=False, tool_ids=False):
     body_messages = body.get("messages", [])
 
     # System prompt
-    if body.get("system"):
-        sys_text = body["system"]
-        if isinstance(sys_text, list):
-            sys_text = "\n".join(b.get("text", "") for b in sys_text if b.get("type") == "text")
+    sys_text = system_text(body.get("system"))
+    if sys_text:
         messages.append({"role": "system", "content": sys_text})
 
     # Conversation messages

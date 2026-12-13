@@ -93,10 +93,8 @@ def convert_messages_openai(body):
     """
     messages = []
 
-    if body.get("system"):
-        sys_text = body["system"]
-        if isinstance(sys_text, list):
-            sys_text = "\n".join(b.get("text", "") for b in sys_text if b.get("type") == "text")
+    sys_text = S.system_text(body.get("system"))
+    if sys_text:
         messages.append({"role": "system", "content": sys_text})
 
     for msg in body.get("messages", []):

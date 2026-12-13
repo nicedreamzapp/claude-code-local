@@ -446,3 +446,15 @@ def test_code_mode_finds_the_working_directory_in_the_hoisted_message(fake_model
     fake_model.outputs = ["hi"]
     server.generate_response(body)
     assert seen == ["/tmp/tipcalc"]
+
+
+def test_billing_tag_dropped_from_system_prompt():
+    """Claude Code's changing billing tag must not reach the model, or the
+    prompt cache misses on the whole system prompt every time it changes."""
+    tag = "x-anthropic-billing-header: cc_version=2.1.331.c57; cc_entrypoint=sdk-cli;"
+    blocks = [{"type": "text", "text": tag}, {"type": "text", "text": "You are a helper."}]
+    out = server.convert_messages({"system": blocks, "messages": [{"role": "user", "content": "hi"}]})
+    assert out[0] == {"role": "system", "content": "You are a helper."}
+    assert server.system_text(tag + "\nYou are a helper.") == "You are a helper."
+    assert server.system_text("plain prompt") == "plain prompt"
+    assert server.system_text(None) == ""
