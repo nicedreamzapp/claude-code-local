@@ -105,6 +105,14 @@ def test_llama_parameters_as_json_string():
     assert calls(text) == [("Bash", {"command": "ls"})]
 
 
+@pytest.mark.parametrize("params", ['"ls -la"', "null", "[1, 2]"])
+def test_llama_non_object_parameters_do_not_raise(params):
+    # Non-object parameters used to crash the log line's .keys() and 500 the request.
+    text = f'{{"type": "function", "name": "Bash", "parameters": {params}}}'
+    found, _ = parse_tool_calls(text)
+    assert [c["name"] for c in found] == ["Bash"]
+
+
 def test_llama_non_function_type_is_ignored():
     found, remaining = parse_tool_calls('{"type": "text", "name": "x"} hello')
     assert found == []

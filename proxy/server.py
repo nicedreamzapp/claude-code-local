@@ -807,7 +807,8 @@ def parse_tool_calls(text, tools=None):
                 arguments = _decode_string_args(obj.get("parameters", {}))
                 tool_calls.append({"name": name, "arguments": arguments})
                 remaining = remaining.replace(text[idx:end_pos], "", 1)
-                log(f"  Llama tool call: {name}({list(arguments.keys())})")
+                keys = list(arguments) if isinstance(arguments, dict) else type(arguments).__name__
+                log(f"  Llama tool call: {name}({keys})")
             _pos = end_pos
         except json.JSONDecodeError:
             _pos = idx + 1
