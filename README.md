@@ -549,6 +549,8 @@ This isn't the only way to run Claude Code against models you choose, and some o
 
 What this repo adds is an MLX-native server tuned for Apple Silicon and for the tool-call formats local models actually emit.
 
+Want the whole landscape? **[Awesome Local AI Coding](https://github.com/nicedreamzapp/awesome-local-ai-coding)** is our curated list of coding agents, editor extensions, runtimes and voice tools that all run on your own machine.
+
 ### 🌱 Built by the community
 
 Projects people have built on top of Claude Code Local. Thank you for sharing them.
