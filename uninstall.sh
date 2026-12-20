@@ -84,6 +84,68 @@ for RC in "$HOME/.zshrc" "$HOME/.bashrc"; do
   fi
 done
 
+# ── Auto keep going hook in ~/.claude/settings.json ────────────
+# setup.sh only prints this hook for people to paste in, so it can be there by hand.
+# Take out just our limit-handoff.py entries (backup first) and leave everything else.
+CLAUDE_SETTINGS="$HOME/.claude/settings.json"
+if [ -f "$CLAUDE_SETTINGS" ] && grep -q "limit-handoff.py" "$CLAUDE_SETTINGS" && command -v python3 >/dev/null 2>&1; then
+  if python3 - "$CLAUDE_SETTINGS" 2>/dev/null <<'PY'
+import json, shutil, sys, time
+path = sys.argv[1]
+with open(path) as f:
+    data = json.load(f)
+hooks = data.get("hooks")
+if not isinstance(hooks, dict):
+    sys.exit(1)
+changed = False
+for event in list(hooks):
+    groups = hooks[event]
+    if not isinstance(groups, list):
+        continue
+    kept_groups = []
+    for g in groups:
+        inner = g.get("hooks") if isinstance(g, dict) else None
+        if isinstance(inner, list):
+            kept = [h for h in inner if "limit-handoff.py" not in str(h.get("command", "") if isinstance(h, dict) else h)]
+            if len(kept) != len(inner):
+                changed = True
+                if not kept:
+                    continue
+                g = dict(g, hooks=kept)
+        kept_groups.append(g)
+    if kept_groups:
+        hooks[event] = kept_groups
+    else:
+        del hooks[event]
+if not changed:
+    sys.exit(1)
+if not hooks:
+    del data["hooks"]
+shutil.copy2(path, path + ".bak-ccl-uninstall-" + time.strftime("%Y%m%d%H%M%S"))
+with open(path, "w") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+PY
+  then
+    echo "✓ Removed the auto keep going hook from ~/.claude/settings.json (backup saved next to it)"
+    removed=$((removed + 1))
+  else
+    echo "· ~/.claude/settings.json mentions limit-handoff.py but couldn't be edited safely; remove that hook by hand"
+  fi
+fi
+
+# Anything still pointing Claude at a local server would keep it in local mode.
+# We don't know if the user set these on purpose, so point them out instead of deleting.
+LOCAL_URL_RE='ANTHROPIC_BASE_URL.*(localhost|127\.0\.0\.1)'
+for F in "$CLAUDE_SETTINGS" "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.zprofile" "$HOME/.bash_profile"; do
+  if [ -f "$F" ] && grep -qE "$LOCAL_URL_RE" "$F"; then
+    echo "! $F still sets ANTHROPIC_BASE_URL to a local server; remove that line to get regular Claude back"
+  fi
+done
+if printf '%s' "${ANTHROPIC_BASE_URL:-}" | grep -qE 'localhost|127\.0\.0\.1'; then
+  echo "! This terminal still has ANTHROPIC_BASE_URL=$ANTHROPIC_BASE_URL; open a new terminal (or run: unset ANTHROPIC_BASE_URL ANTHROPIC_API_KEY)"
+fi
+
 # The iMessage phone scripts in ~/.claude/ belong to the "phone" add-on
 # (claude-screen-to-phone); remove them with --with phone.
 
