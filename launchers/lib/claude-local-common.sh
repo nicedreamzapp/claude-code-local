@@ -10,9 +10,17 @@
 
 MLX_SERVER="${MLX_SERVER:-$HOME/.local/mlx-native-server/server.py}"
 MLX_PYTHON="${MLX_PYTHON:-$HOME/.local/mlx-server/bin/python3}"
-# The server log, one per user: a shared /tmp/mlx-server.log mixed users' logs, and once another
-# user owned it, this user's launcher couldn't write it at all.
-MLX_LOG="${MLX_LOG:-/tmp/mlx-server-$(id -un).log}"
+# Private per-user state dir (0700). The server log and Narrative Gemma's prompt file live here,
+# not in /tmp: any local user can pre-create a predictable /tmp name (even a per-user one) as a
+# symlink or a world-writable file, and the launcher's redirect would follow it.
+CCL_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/claude-code-local"
+MLX_LOG="${MLX_LOG:-$CCL_STATE_DIR/mlx-server.log}"
+
+# Create the state dir (and the log's dir, if MLX_LOG was overridden) owner-only.
+ccl_prepare_state_dir() {
+  ( umask 077; mkdir -p "$CCL_STATE_DIR" "$(dirname "$MLX_LOG")" ) || return 1
+  chmod 700 "$CCL_STATE_DIR" 2>/dev/null || true
+}
 # How long to wait for /health: 180 checks, 2 seconds apart.
 MLX_HEALTH_ATTEMPTS=180
 
@@ -136,6 +144,7 @@ ensure_mlx_server() {
   fi
 
   echo "$msg"
+  ccl_prepare_state_dir
   MLX_MODEL="$desired" \
   MLX_KV_BITS="${MLX_KV_BITS:-}" \
   MLX_KV_QUANT_START="${MLX_KV_QUANT_START:-}" \
@@ -160,6 +169,7 @@ force_restart_mlx_server() {
   fi
 
   echo "$msg"
+  ccl_prepare_state_dir
   MLX_MODEL="$desired" \
   MLX_KV_BITS="${MLX_KV_BITS:-}" \
   MLX_KV_QUANT_START="${MLX_KV_QUANT_START:-}" \

@@ -169,7 +169,9 @@ MLX_PYTHON="$MLX_VENV/bin/python3"
 MLX_SERVER="$SERVER_DIR/server.py"
 
 if ! lsof -i :4000 >/dev/null 2>&1; then
-  MLX_MODEL="$MODEL_ID" "\$MLX_PYTHON" "\$MLX_SERVER" >"/tmp/mlx-server-\$(id -un).log" 2>&1 &
+  CCL_STATE_DIR="\${XDG_STATE_HOME:-\$HOME/.local/state}/claude-code-local"
+  ( umask 077; mkdir -p "\$CCL_STATE_DIR" ); chmod 700 "\$CCL_STATE_DIR"
+  MLX_MODEL="$MODEL_ID" "\$MLX_PYTHON" "\$MLX_SERVER" >"\$CCL_STATE_DIR/mlx-server.log" 2>&1 &
   echo "  Loading $MODEL_LABEL on MLX..."
   while ! curl -s http://localhost:4000/health 2>/dev/null | grep -q "ok"; do
     sleep 2

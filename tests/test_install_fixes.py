@@ -222,18 +222,34 @@ def test_generation_is_capped_to_the_window(fake_model, monkeypatch):
 def test_health_wait_message_matches_the_real_wait():
     s = COMMON.read_text()
     assert "120s" not in s and "/tmp/mlx-server.log" not in s.replace("a shared /tmp/mlx-server.log", "")
+    env = {k: v for k, v in os.environ.items() if k not in ("XDG_STATE_HOME", "MLX_LOG")}
+    env["HOME"] = "/nonexistent-home"
     r = subprocess.run([BASH, "-c", f'source "{COMMON}"; echo "$((MLX_HEALTH_ATTEMPTS * 2)) $MLX_LOG"'],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, timeout=30, env=env)
     secs, log = r.stdout.split()
-    user = subprocess.run(["id", "-un"], capture_output=True, text=True).stdout.strip()
-    assert secs == "360" and log == f"/tmp/mlx-server-{user}.log"
+    assert secs == "360" and log == "/nonexistent-home/.local/state/claude-code-local/mlx-server.log"
     assert 'within $((MLX_HEALTH_ATTEMPTS * 2))s' in s
 
 
 def test_no_shared_server_log():
     for name in ("bin/keepgoing", "setup.sh", "launchers/lib/claude-local-common.sh"):
         code = "\n".join(l for l in (ROOT / name).read_text().splitlines() if not l.lstrip().startswith("#"))
-        assert ">/tmp/mlx-server.log" not in code and "mlx-server-" in code, name
+        assert "/tmp/mlx-server" not in code and "claude-code-local" in code, name
+
+
+@needs_bash
+def test_state_dir_is_private_and_not_in_tmp(tmp_path):
+    """GHSA-7pcq-rr5c-pxrg: no predictable /tmp paths another local user could pre-plant."""
+    for name in ("launchers/Narrative Gemma.command", "launchers/lib/claude-local-common.sh"):
+        code = "\n".join(l for l in (ROOT / name).read_text().splitlines() if not l.lstrip().startswith("#"))
+        assert "/tmp/" not in code, name
+    env = {k: v for k, v in os.environ.items() if k not in ("XDG_STATE_HOME", "MLX_LOG")}
+    env["HOME"] = str(tmp_path)
+    r = subprocess.run([BASH, "-c", f'source "{COMMON}"; umask 022; ccl_prepare_state_dir && echo "$CCL_STATE_DIR"'],
+                       capture_output=True, text=True, timeout=30, env=env)
+    d = r.stdout.strip()
+    assert d == str(tmp_path / ".local/state/claude-code-local")
+    assert (os.stat(d).st_mode & 0o777) == 0o700
 
 
 # ─── Claude Code: one official installer, Mac and Linux ──────────────────────

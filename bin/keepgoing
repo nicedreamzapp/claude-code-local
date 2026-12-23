@@ -25,7 +25,9 @@ PORT="${MLX_PORT:-4000}"
 PYTHON="${MLX_PYTHON:-$HOME/.local/mlx-server/bin/python3}"
 SERVER="${MLX_SERVER:-$HOME/.local/mlx-native-server/server.py}"
 CLAUDE_BIN="$(command -v claude || echo "$HOME/.local/bin/claude")"
-MLX_LOG="${MLX_LOG:-/tmp/mlx-server-$(id -un).log}"  # one per user
+# Private 0700 state dir, never /tmp: a predictable /tmp name can be pre-planted as a symlink.
+CCL_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/claude-code-local"
+MLX_LOG="${MLX_LOG:-$CCL_STATE_DIR/mlx-server.log}"
 
 SEL="$(python3 "$HERE/keepgoing.py" "$@")" || exit 0
 IFS=$'\t' read -r SID KIND MODEL ALREADY <<< "$SEL"
@@ -54,6 +56,7 @@ if [ "$ALREADY" != "1" ]; then
     sleep 3
   fi
   echo ""; echo "  Loading $MODEL on this Mac (the first time downloads it) …"
+  ( umask 077; mkdir -p "$CCL_STATE_DIR" "$(dirname "$MLX_LOG")" ); chmod 700 "$CCL_STATE_DIR" 2>/dev/null
   MLX_MODEL="$MODEL" MLX_PORT="$PORT" "$PYTHON" "$SERVER" >"$MLX_LOG" 2>&1 &
   for i in $(seq 1 600); do
     curl -s "http://localhost:$PORT/health" 2>/dev/null | grep -q '"ok"' && break

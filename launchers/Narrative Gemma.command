@@ -17,7 +17,10 @@ source "$SCRIPT_DIR/lib/claude-local-common.sh"
 CLAUDE_BIN="${CLAUDE_BIN:-$(command -v claude || echo $HOME/.local/bin/claude)}"
 require_claude_bin
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/NarrativeGemma"
-COMBINED_PROMPT="/tmp/narrative_gemma_combined_prompt.md"
+# Kept in the private 0700 state dir: a fixed /tmp path could be pre-planted by another local
+# user as a symlink (file overwrite) or an attacker-owned file (system prompt injection).
+ccl_prepare_state_dir || { echo "  ERROR: couldn't create $CCL_STATE_DIR"; exit 1; }
+COMBINED_PROMPT="$CCL_STATE_DIR/narrative_gemma_combined_prompt.md"
 
 # Override the model with: MLX_MODEL=<your-path-or-hf-id>. Prefers a local
 # flat-folder cache to avoid re-downloading on every fresh launch.
@@ -28,9 +31,13 @@ MLX_MODEL_DEFAULT="$(resolve_mlx_model \
 # ── Build combined system prompt ──────────────────────────────────────
 # --bare disables auto-memory, so we hand-stitch the narration rules into
 # a file that the patched MLX server appends to its mode-specific prompt.
-{
-  cat "$PROJECT_DIR/CLAUDE.md"
-} > "$COMBINED_PROMPT"
+rm -f "$COMBINED_PROMPT"
+(
+  umask 077
+  {
+    cat "$PROJECT_DIR/CLAUDE.md"
+  } > "$COMBINED_PROMPT"
+)
 
 # Always restart the MLX server so it picks up the MLX_APPEND_SYSTEM_PROMPT_FILE
 # env var. Env vars can only be applied at process start, so even if Gemma is
