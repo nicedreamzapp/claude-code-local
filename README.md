@@ -18,8 +18,8 @@ That's the Mac and Linux install. Windows is [one PowerShell line](#-on-linux-or
 
 <!-- live-stats:start -->
 
-⭐ **3,971** stars across all my GitHub repos ([github.com/nicedreamzapp](https://github.com/nicedreamzapp)) · ⬇️ **115,072** downloads across all my Hugging Face models ([huggingface.co/divinetribe](https://huggingface.co/divinetribe))<br>
-This repo: ⭐ **3,729** stars · models on Hugging Face: [23 MLX builds at huggingface.co/divinetribe](https://huggingface.co/divinetribe) (⬇️ **99,241** of those downloads)
+⭐ **3,972** stars across all my GitHub repos ([github.com/nicedreamzapp](https://github.com/nicedreamzapp)) · ⬇️ **117,113** downloads across all my Hugging Face models ([huggingface.co/divinetribe](https://huggingface.co/divinetribe))<br>
+This repo: ⭐ **3,730** stars · models on Hugging Face: [23 MLX builds at huggingface.co/divinetribe](https://huggingface.co/divinetribe) (⬇️ **101,091** of those downloads)
 
 <!-- live-stats:end -->
 
