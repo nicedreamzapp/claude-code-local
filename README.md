@@ -4,9 +4,9 @@
 
 **Claude Code, running on your own computer when your Claude usage runs out. Same tools, same project, no API key.**
 
-<a href="https://youtu.be/1SsXcPZ0HgQ"><img src="https://img.youtube.com/vi/1SsXcPZ0HgQ/maxresdefault.jpg" width="640" alt="Watch the race: 8 local models, 36 real business jobs, Qwen4 35B-A3B wins"></a>
+<a href="https://youtu.be/LPicvNwKHkI"><img src="https://img.youtube.com/vi/LPicvNwKHkI/maxresdefault.jpg" width="640" alt="Night Shift at H1: two new challengers take on Qwen4 35B-A3B on real business jobs, and Qwen4 holds its spot"></a>
 
-<sub>The model race in 1:14. Made with the <a href="https://github.com/nicedreamzapp/story-forge">Story Forge</a> pipeline.</sub>
+<sub>Night Shift at H1, the 12/25 race in 1:31. Made with the <a href="https://github.com/nicedreamzapp/story-forge">Story Forge</a> pipeline.</sub>
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/main/install.sh | bash
@@ -39,6 +39,11 @@ We raced 8 local models through **36 real business jobs** in 2 rounds (20 jobs, 
 | DaisyRose 27B (our pick before the race) | 86.7% | |
 
 Qwen4 35B-A3B replaced DaisyRose as the model we run every day. The race code and every job are public in Agent-12: [suites/business](https://github.com/nicedreamzapp/agent12/tree/main/suites/business), with the full scoreboard at [nicedreamzapp.github.io/agent12](https://nicedreamzapp.github.io/agent12). How to run Qwen4 here today: [Qwen4 in Claude Code Local](#-qwen4-in-claude-code-local).
+
+**12/25 rematch:** two new challengers ran the same 16 jobs. Qwen4 scored **94.0**, Agent-Venus (a Qwen4 retrained for tool work) 85.0 and Muse Glimmer 1.5 82.0, so Qwen4 stays. Glimmer reported a $834.50 parts order while it had really placed $1,669, which is why every job is graded on what the model did, not what it says. [Write-up](https://nicedreamzwholesale.com/software/local-ai-models/#night-shift) · [scores](https://github.com/nicedreamzapp/agent12/tree/main/suites/business/judge_xmas)
+
+<a href="https://youtu.be/1SsXcPZ0HgQ"><img src="https://img.youtube.com/vi/1SsXcPZ0HgQ/hqdefault.jpg" width="240" alt="The 12/8 race: 8 local models, 36 real business jobs"></a><br>
+<sub>The first race, 12/8: 8 local models, 36 jobs, Qwen4 beat DaisyRose.</sub>
 
 <div align="center">
 
