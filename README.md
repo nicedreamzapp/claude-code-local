@@ -14,6 +14,8 @@ curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/mai
 
 That's the Mac and Linux install. Windows is [one PowerShell line](#-on-linux-or-a-windows-pc). When Claude runs out, type `exit` to leave Claude Code, then type `keep going` in the same terminal, and your conversation carries on with a local model.
 
+**If it saved your session, [give it a ⭐](https://github.com/nicedreamzapp/claude-code-local/stargazers) and [follow me](https://github.com/nicedreamzapp) for the next one.**
+
 **How-to guides and docs: [nicedreamzapp.github.io/claude-code-local](https://nicedreamzapp.github.io/claude-code-local/)**
 
 <!-- live-stats:start -->
