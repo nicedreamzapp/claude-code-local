@@ -33,7 +33,7 @@ OS="$(uname -s)"
 
 echo ""
 echo "╔══════════════════════════════════════════════════╗"
-echo "║     Claude Code Local v1.0.0 — Installer         ║"
+echo "║     Claude Code Local v1.0.2 — Installer         ║"
 echo "╚══════════════════════════════════════════════════╝"
 echo ""
 

@@ -31,7 +31,7 @@ from urllib.parse import urlparse
 
 # Release version. Keep in step with the VERSION file at the repo root
 # (tests/test_version.py checks they match).
-__version__ = "1.0.0"
+__version__ = "1.0.2"
 
 # MLX is the Mac inference backend. Guard the import so this module can also be
 # imported on Linux/Windows (which have no MLX) purely to reuse the pure
