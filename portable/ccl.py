@@ -48,8 +48,11 @@ GB = 1024 ** 3
 
 # llama/ggml runtime + OS headroom we don't let the model eat into.
 RUNTIME_OVERHEAD_GB = 1.5
-# Context lengths to try, largest first; we shrink to make a model fit.
-CTX_CHOICES = [16384, 8192, 4096]
+# Context lengths to try, largest first; we shrink to make a model fit. Claude Code's own system
+# prompt and tool definitions need more than 24K tokens, so anything under 32K stops with
+# "Prompt is too long" before the user's first message reaches the model (discussion #105).
+MIN_CTX = 32768
+CTX_CHOICES = [65536, MIN_CTX]
 
 # Ports: Claude Code talks to the Anthropic proxy (same port as the Mac server), the proxy talks
 # to llama-server. Both can be moved, e.g. when something else already owns 4000 or 8080.
@@ -485,7 +488,12 @@ def load_config():
     if not os.path.exists(cfgpath):
         raise SystemExit("Not installed yet. Run:  python3 ccl.py install")
     with open(cfgpath) as f:
-        return json.load(f)
+        cfg = json.load(f)
+    if int(cfg.get("ctx") or 0) < MIN_CTX:
+        print(f"Warning: this install uses a {cfg.get('ctx', 0)}-token context, too small for Claude "
+              f"Code's first request (it needs {MIN_CTX}+). Run  python3 ccl.py install  again to "
+              f"pick a bigger one.", file=sys.stderr)
+    return cfg
 
 
 def start_servers(cfg, log_path=None):
