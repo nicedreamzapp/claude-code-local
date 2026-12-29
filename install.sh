@@ -19,6 +19,8 @@
 
 set -euo pipefail
 
+need_value() { case "${2:-}" in ""|-*) echo "✗ $1 needs a value"; exit 1 ;; esac; }
+
 SETUP_ARGS=()
 SERVER_ARGS=()
 SERVER_URL=""
@@ -26,15 +28,18 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --with) SETUP_ARGS+=("--with" "${2:-}"); shift ;;
     --with=*|--all|--no-addons) SETUP_ARGS+=("$1") ;;
-    --server) SERVER_URL="${2:-}"; shift ;;
-    --server=*) SERVER_URL="${1#--server=}" ;;
-    --server-model) SERVER_ARGS+=("--model" "${2:-}"); shift ;;
+    --server) need_value "$1" "${2:-}"; SERVER_URL="${2:-}"; shift ;;
+    --server=*) need_value --server "${1#--server=}"; SERVER_URL="${1#--server=}" ;;
+    --server-model) need_value "$1" "${2:-}"; SERVER_ARGS+=("--model" "${2:-}"); shift ;;
     --server-model=*) SERVER_ARGS+=("--model" "${1#--server-model=}") ;;
     -h|--help) sed -n '2,20p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "✗ Unknown option: $1"; exit 1 ;;
   esac
   shift
 done
+if [ ${#SERVER_ARGS[@]} -gt 0 ] && [ -z "$SERVER_URL" ]; then
+  echo "✗ --server-model goes with --server URL"; exit 1
+fi
 
 REPO_URL="${CCL_REPO:-https://github.com/nicedreamzapp/claude-code-local}"
 INSTALL_DIR="${CCL_DIR:-$HOME/claude-code-local}"

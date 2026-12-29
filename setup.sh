@@ -14,6 +14,8 @@
 
 set -e
 
+need_value() { case "${2:-}" in ""|-*) echo "$1 needs a value (try --help)"; exit 1 ;; esac; }
+
 WITH="${CCL_WITH:-}"
 NO_ADDONS=0
 SERVER_URL=""
@@ -25,15 +27,18 @@ while [ $# -gt 0 ]; do
     --with=*) WITH="${WITH:+$WITH,}${1#--with=}" ;;
     --all) WITH="all" ;;
     --no-addons) NO_ADDONS=1 ;;
-    --server) SERVER_URL="${2:-}"; OWN_SERVER=1; shift ;;
-    --server=*) SERVER_URL="${1#--server=}"; OWN_SERVER=1 ;;
-    --server-model) SERVER_MODEL="${2:-}"; shift ;;
+    --server) need_value "$1" "${2:-}"; SERVER_URL="${2:-}"; OWN_SERVER=1; shift ;;
+    --server=*) need_value --server "${1#--server=}"; SERVER_URL="${1#--server=}"; OWN_SERVER=1 ;;
+    --server-model) need_value "$1" "${2:-}"; SERVER_MODEL="${2:-}"; shift ;;
     --server-model=*) SERVER_MODEL="${1#--server-model=}" ;;
     -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 1 ;;
   esac
   shift
 done
+if [ -n "$SERVER_MODEL" ] && [ "$OWN_SERVER" = "0" ]; then
+  echo "--server-model goes with --server URL (try --help)"; exit 1
+fi
 
 echo ""
 echo "╔══════════════════════════════════════════════════╗"
@@ -56,9 +61,10 @@ if [[ $(uname -m) != "arm64" ]]; then
 fi
 
 # ── Our model, or a server you already run ────────────────────
-# Reads /dev/tty so it also works under `curl | bash`. No terminal: our model, as before.
+# Reads /dev/tty so it also works under `curl | bash`. No terminal, or flags that already say
+# what to do (--with, --no-addons): our model, no question.
 have_tty() { [ "${KIT_NONINTERACTIVE:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; }
-if [ "$OWN_SERVER" = "0" ] && [ "${CCL_SKIP_MODEL:-0}" != "1" ] && have_tty; then
+if [ "$OWN_SERVER" = "0" ] && [ -z "$WITH" ] && [ "$NO_ADDONS" = "0" ] && [ "${CCL_SKIP_MODEL:-0}" != "1" ] && have_tty; then
   echo "Which model should Claude Code use?"
   echo "  1) Ours: setup picks one that fits this Mac and downloads it"
   echo "  2) My own server: Ollama, omlx, LM Studio... on this Mac or your network"

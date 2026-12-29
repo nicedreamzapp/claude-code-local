@@ -3,6 +3,7 @@ import http.server
 import json
 import os
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -105,7 +106,21 @@ def test_address_without_a_scheme(tmp_path, server):
     assert json.loads((tmp_path / CONFIG).read_text())["url"] == server.url
 
 
-@pytest.mark.parametrize("bad", ["ftp://x", "http://", "http://h:notaport", "http://u:p@h"])
+def test_a_port_that_is_not_http(tmp_path):
+    s = socket.create_server(("127.0.0.1", 0))
+
+    def answer():
+        c, _ = s.accept()
+        c.recv(1000)
+        c.sendall(b"SSH-2.0-nope\r\n")
+        c.close()
+    threading.Thread(target=answer, daemon=True).start()
+    r = tool(tmp_path, "setup", f"http://127.0.0.1:{s.getsockname()[1]}")
+    s.close()
+    assert r.returncode == 1 and "Traceback" not in r.stderr
+
+
+@pytest.mark.parametrize("bad", ["ftp://x", "http://", "http://h:notaport", "http://[::1", "http://u:p@h"])
 def test_bad_address(tmp_path, bad):
     r = tool(tmp_path, "setup", bad)
     assert r.returncode == 1 and "server address" in r.stderr and "Traceback" not in r.stderr
@@ -151,13 +166,15 @@ def test_run_points_only_that_claude_at_the_server(tmp_path, server):
     (tmp_path / ".zshrc").write_text("# mine\n")
     tool(tmp_path, "setup", server.url)
     got = ran(tool(tmp_path, "run", "-p", "hi there", ANTHROPIC_API_KEY="sk-real",
-                   CLAUDE_CODE_USE_BEDROCK="1"))
+                   CLAUDE_CODE_USE_BEDROCK="1", CLAUDE_CODE_USE_MANTLE="1",
+                   ANTHROPIC_UNIX_SOCKET="/x"))
     assert got["argv"] == ["--model", "qwen", "-p", "hi there"]
     env = got["env"]
     assert env["ANTHROPIC_BASE_URL"] == server.url and env["ANTHROPIC_AUTH_TOKEN"] == "local"
     assert env["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "qwen"
     assert env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] == "65536"
-    assert "ANTHROPIC_API_KEY" not in env and "CLAUDE_CODE_USE_BEDROCK" not in env
+    assert "ANTHROPIC_API_KEY" not in env and not [k for k in env if k.startswith("CLAUDE_CODE_USE_")]
+    assert "ANTHROPIC_UNIX_SOCKET" not in env
     # the promise: nothing of the user's own setup is edited
     assert (tmp_path / ".claude" / "settings.json").read_text() == '{"model": "opus"}'
     assert (tmp_path / ".zshrc").read_text() == "# mine\n"
@@ -172,13 +189,33 @@ def test_launcher_runs_it(tmp_path, server):
     assert ran(r)["argv"] == ["--model", "qwen", "-c"]
 
 
-def test_run_refuses_when_settings_would_override_the_server(tmp_path, server):
+@pytest.mark.parametrize("where", [".claude/settings.json", "proj/.claude/settings.json",
+                                   "proj/.claude/settings.local.json"])
+@pytest.mark.parametrize("settings, name", [
+    ({"env": {"ANTHROPIC_BASE_URL": "http://x"}}, "ANTHROPIC_BASE_URL"),
+    ({"env": {"CLAUDE_CODE_USE_BEDROCK": "1"}}, "CLAUDE_CODE_USE_BEDROCK"),
+    ({"apiKeyHelper": "echo sk-real"}, "apiKeyHelper")])
+def test_run_refuses_when_settings_would_reroute_it(tmp_path, server, monkeypatch, where, settings, name):
     fake_claude(tmp_path)
     tool(tmp_path, "setup", server.url)
-    (tmp_path / ".claude").mkdir()
-    (tmp_path / ".claude" / "settings.json").write_text('{"env": {"ANTHROPIC_BASE_URL": "http://x"}}')
+    (tmp_path / "proj" / "sub").mkdir(parents=True)
+    f = tmp_path / where
+    f.parent.mkdir(parents=True, exist_ok=True)
+    monkeypatch.chdir(tmp_path / "proj" / "sub")
+    f.write_text(json.dumps({"env": {"FOO": "1", "CLAUDE_CODE_USE_VERTEX": "0"}}))
+    assert ran(tool(tmp_path, "run"))
+    f.write_text(json.dumps(settings))
     r = tool(tmp_path, "run")
-    assert r.returncode == 1 and "ANTHROPIC_BASE_URL" in r.stderr and "RAN" not in r.stdout
+    assert r.returncode == 1 and name in r.stderr and str(f) in r.stderr and "RAN" not in r.stdout
+
+
+@pytest.mark.parametrize("script", ["setup.sh", "install.sh"])
+@pytest.mark.parametrize("args", [["--server"], ["--server="], ["--server", "--no-addons"],
+                                  ["--server-model", "b"]])
+def test_incomplete_flags_stop_with_a_message(tmp_path, script, args):
+    r = subprocess.run(["bash", str(ROOT / script), *args], capture_output=True, text=True, timeout=30,
+                       stdin=subprocess.DEVNULL, env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"})
+    assert r.returncode == 1 and "--server" in r.stdout and not list(tmp_path.iterdir())
 
 
 def test_off_and_uninstall_remove_everything(tmp_path, server):

@@ -15,6 +15,8 @@ to the Claude Code that `run` starts, so plain `claude` always stays on your nor
 """
 import argparse
 import getpass
+import glob
+import http.client
 import json
 import os
 import shlex
@@ -51,8 +53,9 @@ def clean_url(raw):
     url = (raw or "").strip()
     if "://" not in url:
         url = "http://" + url
-    p = urllib.parse.urlsplit(url)
+    p = None
     try:
+        p = urllib.parse.urlsplit(url)
         ok = p.scheme in ("http", "https") and p.hostname and (p.port is None or p.port > 0)
     except ValueError:
         ok = False
@@ -89,7 +92,7 @@ def list_models(url, key=""):
         return []
     except ValueError:
         return []
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise ServerError(f"Can't reach {url} ({getattr(e, 'reason', e)}). Is the server running? If it "
                           "is on another machine, it also has to accept connections from the network.")
     out = []
@@ -121,7 +124,7 @@ def check_messages(url, model, key="", timeout=300):
         raise ServerError(f"{url} answered HTTP {e.code}: {detail}")
     except ValueError:
         raise ServerError(f"{url}/v1/messages didn't answer with JSON.")
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise ServerError(f"No answer from {model} on {url} ({getattr(e, 'reason', e)}).")
     if not isinstance(reply, dict) or not isinstance(reply.get("content"), list):
         raise ServerError(f"{url}/v1/messages didn't answer in Anthropic's format.")
@@ -135,7 +138,7 @@ def ollama_context(url, model, key=""):
         for m in call(url + "/api/ps", key).get("models") or []:
             if model in (m.get("name"), m.get("model")) or m.get("name") == model + ":latest":
                 return int(m.get("context_length") or 0)
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
         pass
     return 0
 
@@ -219,7 +222,8 @@ def cmd_setup(a):
     if not model:
         raise ServerError("No model name given.")
     print(f"  Testing {model} on {url} (loading it can take a few minutes) ...", flush=True)
-    tools = check_messages(url, model, key)
+    # Models don't call a tool every single time, so one miss isn't a verdict.
+    tools = any(check_messages(url, model, key) for _ in range(3))
     ctx = a.context or dict(models).get(model) or ollama_context(url, model, key)
 
     save({"url": url, "model": model, "key": key, "context": ctx})
@@ -245,9 +249,8 @@ def cmd_setup(a):
 def claude_env(cfg, environ=None):
     env = dict(os.environ if environ is None else environ)
     # Anything here would win over, or fight with, the server we were asked to use.
-    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS", "CLAUDE_CODE_SUBAGENT_MODEL",
-              "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"):
-        env.pop(k, None)
+    for k in [k for k in env if reroutes(k)]:
+        del env[k]
     env["ANTHROPIC_BASE_URL"] = cfg["url"]
     env["ANTHROPIC_AUTH_TOKEN"] = cfg.get("key") or "local"
     for k in ("ANTHROPIC_MODEL", "ANTHROPIC_DEFAULT_HAIKU_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL",
@@ -260,15 +263,45 @@ def claude_env(cfg, environ=None):
     return env
 
 
-def settings_override():
-    """The ANTHROPIC_ settings in ~/.claude/settings.json "env", which beat the environment."""
+def reroutes(name):
+    """True for a variable that decides where Claude Code sends requests, or as whom."""
+    return (name.startswith("ANTHROPIC_") or name == "CLAUDE_CODE_SUBAGENT_MODEL"
+            or (name.startswith("CLAUDE_CODE_USE_") and name != "CLAUDE_CODE_USE_POWERSHELL_TOOL"))
+
+
+def settings_files():
+    """Every settings file Claude Code may read here: user, managed, and this folder or its parents."""
     base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
-    try:
-        with open(os.path.join(base, "settings.json")) as f:
-            env = json.load(f).get("env")
-    except (OSError, ValueError, AttributeError):
-        return []
-    return sorted(k for k in env if k.startswith("ANTHROPIC_")) if isinstance(env, dict) else []
+    managed = "/Library/Application Support/ClaudeCode" if IS_MAC else "/etc/claude-code"
+    files = [os.path.join(base, "settings.json"), os.path.join(managed, "managed-settings.json")]
+    files += sorted(glob.glob(os.path.join(managed, "managed-settings.d", "*.json")))
+    d = os.getcwd()
+    while True:
+        files += [os.path.join(d, ".claude", n) for n in ("settings.json", "settings.local.json")]
+        if os.path.dirname(d) == d:
+            break
+        d = os.path.dirname(d)
+    return list(dict.fromkeys(files))
+
+
+def settings_clash():
+    """(file, [names]) for the first settings file that would send prompts, or a real key, somewhere
+    we didn't choose. Settings beat the environment, so `run` can't just override them."""
+    for path in settings_files():
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        env = data.get("env") if isinstance(data.get("env"), dict) else {}
+        bad = sorted(k for k, v in env.items() if reroutes(k) and str(v).lower() not in ("", "0", "false"))
+        if data.get("apiKeyHelper"):  # its key would be sent to the server
+            bad.append("apiKeyHelper")
+        if bad:
+            return path, bad
+    return None
 
 
 def find_claude():
@@ -285,10 +318,11 @@ def cmd_run(args):
     cfg = load()
     if not cfg:
         raise ServerError(f"No server saved yet. Run: {SETUP_HINT}")
-    clash = settings_override()
+    clash = settings_clash()
     if clash:
-        raise ServerError(f"~/.claude/settings.json sets {', '.join(clash)}, which would override your "
-                          "server. Take that out of its \"env\" block, then try again.")
+        raise ServerError(f"{clash[0]} sets {', '.join(clash[1])}. That would send your prompts or your "
+                          "real key somewhere you didn't pick, so nothing was started. Take it out of "
+                          "that file, then try again.")
     claude = find_claude()
     list_models(cfg["url"], cfg.get("key", ""))  # a clear message now beats Claude Code retrying
     if 0 < (cfg.get("context") or 0) < MIN_CTX:

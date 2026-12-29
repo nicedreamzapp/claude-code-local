@@ -14,7 +14,7 @@ cd ~/claude-code-local
 python3 bin/own-server.py setup http://localhost:11434
 ```
 
-On a new Mac, the installer asks whether you want our model or your own server. To skip the question, or to do it on Linux:
+On a Mac, the installer asks whether you want our model or your own server. To skip the question, or to do it on Linux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nicedreamzapp/claude-code-local/main/install.sh | bash -s -- --server http://localhost:11434
@@ -53,4 +53,4 @@ We test this with Ollama. Using it with something else? Tell us how it went in [
 
 If your server needs a key, setup asks for it, or reads it from `CCL_SERVER_KEY`. It is saved in `~/.config/claude-code-local/own-server.json`, readable only by you.
 
-Your prompts and files go to the address you give. Over plain `http` to another machine they aren't encrypted, so use a network you trust.
+Your prompts and files go to the address you give. If a Claude settings file (yours, the project's or your company's) would send them, or your real API key, somewhere else, `run` stops and tells you which file. Over plain `http` to another machine they aren't encrypted, so use a network you trust.
