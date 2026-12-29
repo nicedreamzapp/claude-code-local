@@ -595,3 +595,15 @@ Built by **[Matt Macosko](https://x.com/NiceDreamzApps)** in Humboldt, Californi
 📜 **MIT License**, use it however you want. ⭐ **Star the repo if it helped you!**
 
 </div>
+
+<!-- ND-MORE:START -->
+
+---
+
+### More from Nice Dreamz LLC
+
+This project is one of many open source tools, apps and hardware builds from Nice Dreamz LLC.
+
+**[See every project and app →](https://nicedreamzwholesale.com/software/)** · [This project's page](https://nicedreamzwholesale.com/software/claude-code-local/) · [Local AI models](https://nicedreamzwholesale.com/software/local-ai-models/) · [Work with me](https://nicedreamzwholesale.com/software/work-with-me/)
+
+<!-- ND-MORE:END -->
