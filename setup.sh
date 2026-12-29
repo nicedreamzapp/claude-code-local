@@ -5,6 +5,9 @@
 #
 # Usage: bash setup.sh [--with voice,browser,phone,remote,moonstone,failover | --with all] [--no-addons]
 #
+# Already run Ollama, omlx or another model server? Setup asks, or skip the question:
+#   bash setup.sh --server http://localhost:11434 [--server-model NAME]
+#
 # After the model is set up it offers the add-ons (scripts/addons.sh). --with installs
 # them without asking; with no terminal and no --with, none are installed.
 # CCL_SKIP_MODEL=1 skips the mlx-lm install and the model download (for testing).
@@ -13,13 +16,20 @@ set -e
 
 WITH="${CCL_WITH:-}"
 NO_ADDONS=0
+SERVER_URL=""
+SERVER_MODEL=""
+OWN_SERVER=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --with) WITH="${WITH:+$WITH,}${2:-}"; shift ;;
     --with=*) WITH="${WITH:+$WITH,}${1#--with=}" ;;
     --all) WITH="all" ;;
     --no-addons) NO_ADDONS=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --server) SERVER_URL="${2:-}"; OWN_SERVER=1; shift ;;
+    --server=*) SERVER_URL="${1#--server=}"; OWN_SERVER=1 ;;
+    --server-model) SERVER_MODEL="${2:-}"; shift ;;
+    --server-model=*) SERVER_MODEL="${1#--server-model=}" ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 1 ;;
   esac
   shift
@@ -43,6 +53,42 @@ echo ""
 if [[ $(uname -m) != "arm64" ]]; then
   echo "ERROR: This requires Apple Silicon (M1 or later)."
   exit 1
+fi
+
+# ── Our model, or a server you already run ────────────────────
+# Reads /dev/tty so it also works under `curl | bash`. No terminal: our model, as before.
+have_tty() { [ "${KIT_NONINTERACTIVE:-0}" != "1" ] && { : </dev/tty; } 2>/dev/null; }
+if [ "$OWN_SERVER" = "0" ] && [ "${CCL_SKIP_MODEL:-0}" != "1" ] && have_tty; then
+  echo "Which model should Claude Code use?"
+  echo "  1) Ours: setup picks one that fits this Mac and downloads it"
+  echo "  2) My own server: Ollama, omlx, LM Studio... on this Mac or your network"
+  printf 'Pick 1 or 2 [1]: '
+  IFS= read -r PICK </dev/tty || PICK=""
+  if [ "$PICK" = "2" ]; then OWN_SERVER=1; fi
+  echo ""
+fi
+
+if [ "$OWN_SERVER" = "1" ]; then
+  # No Homebrew, MLX or model download: just Claude Code and the saved server address.
+  REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
+  . "$REPO_DIR/scripts/install-claude-code.sh"
+  ccl_ensure_claude >/dev/null || true
+  OWN_ARGS=(setup)
+  if [ -n "$SERVER_URL" ]; then OWN_ARGS+=("$SERVER_URL"); fi
+  if [ -n "$SERVER_MODEL" ]; then OWN_ARGS+=(--model "$SERVER_MODEL"); fi
+  if have_tty; then
+    python3 "$REPO_DIR/bin/own-server.py" "${OWN_ARGS[@]}" </dev/tty
+  else
+    python3 "$REPO_DIR/bin/own-server.py" "${OWN_ARGS[@]}" </dev/null
+  fi
+  if [ "$NO_ADDONS" = "0" ]; then
+    if [ -n "$WITH" ]; then
+      bash "$REPO_DIR/scripts/addons.sh" install "$WITH" || echo "  (setup itself finished; see the add-on messages above)"
+    else
+      echo "  Add-ons any time: bash $REPO_DIR/scripts/addons.sh menu"
+    fi
+  fi
+  exit 0
 fi
 
 # ── Homebrew ──────────────────────────────────────────────────

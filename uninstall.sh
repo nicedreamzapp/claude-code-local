@@ -48,6 +48,11 @@ else
   echo "· Desktop launcher not found (already removed)"
 fi
 
+# ── Your own server (bin/own-server.py): saved address + launcher ──
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$SCRIPT_DIR/bin/own-server.py" off || true
+fi
+
 # ── MLX server symlink dir ────────────────────────────────────
 SERVER_DIR="$HOME/.local/mlx-native-server"
 if [ -d "$SERVER_DIR" ]; then

@@ -215,6 +215,10 @@ bash setup.sh
 Setup picks your model, downloads it, installs the server, and puts **`Claude Local.command`** on
 your Desktop. **Double-click it** and you're coding locally. 🎉
 
+**Already run Ollama, omlx or another model server?** Setup can use it instead of downloading a model:
+`bash setup.sh --server http://localhost:11434`. Typing `claude` still gives you your normal Claude.
+[How it works](docs/own-server.md)
+
 ### 🧰 The full kit
 
 The local model is the brain. The add-ons give it ears, a voice, hands and reach, and one command

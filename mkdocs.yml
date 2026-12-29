@@ -139,6 +139,7 @@ nav:
       - Which local model to run: which-local-model-claude-code.md
   - Small Macs (8 / 16 GB): SMALL-MACS.md
   - Benchmark vs Ollama: vs-ollama.md
+  - Use your own server: own-server.md
   - Configuration: configuration.md
   - Automatic keep going: AUTO-HANDOFF.md
   - How it works: how-it-works.md

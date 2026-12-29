@@ -13,15 +13,24 @@
 #   curl -fsSL .../install.sh | bash -s -- --with voice,browser,phone,remote,moonstone,failover
 #   curl -fsSL .../install.sh | bash -s -- --with all
 #   curl -fsSL .../install.sh | bash -s -- --no-addons
+#
+# Use a model server you already run (Ollama, omlx...) on macOS or Linux, no model download:
+#   curl -fsSL .../install.sh | bash -s -- --server http://localhost:11434 [--server-model NAME]
 
 set -euo pipefail
 
 SETUP_ARGS=()
+SERVER_ARGS=()
+SERVER_URL=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --with) SETUP_ARGS+=("--with" "${2:-}"); shift ;;
     --with=*|--all|--no-addons) SETUP_ARGS+=("$1") ;;
-    -h|--help) sed -n '2,17p' "$0" 2>/dev/null || true; exit 0 ;;
+    --server) SERVER_URL="${2:-}"; shift ;;
+    --server=*) SERVER_URL="${1#--server=}" ;;
+    --server-model) SERVER_ARGS+=("--model" "${2:-}"); shift ;;
+    --server-model=*) SERVER_ARGS+=("--model" "${1#--server-model=}") ;;
+    -h|--help) sed -n '2,20p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "✗ Unknown option: $1"; exit 1 ;;
   esac
   shift
@@ -92,10 +101,20 @@ fi
 echo ""
 cd "$INSTALL_DIR"
 if [ "$OS" = "Darwin" ]; then
+  if [ -n "$SERVER_URL" ]; then
+    SETUP_ARGS+=("--server" "$SERVER_URL")
+    [ ${#SERVER_ARGS[@]} -eq 0 ] || SETUP_ARGS+=("--server-model" "${SERVER_ARGS[1]}")
+  fi
   exec bash setup.sh ${SETUP_ARGS[@]+"${SETUP_ARGS[@]}"}
 else
   if [ ${#SETUP_ARGS[@]} -gt 0 ]; then
     echo "  (add-ons are macOS only for now; ignoring ${SETUP_ARGS[*]})"
+  fi
+  if [ -n "$SERVER_URL" ]; then
+    . scripts/install-claude-code.sh
+    ccl_ensure_claude >/dev/null || true
+    if { : </dev/tty; } 2>/dev/null; then exec </dev/tty; else exec </dev/null; fi
+    exec python3 bin/own-server.py setup "$SERVER_URL" ${SERVER_ARGS[@]+"${SERVER_ARGS[@]}"}
   fi
   exec bash portable/setup-linux.sh
 fi
