@@ -174,7 +174,17 @@ def test_lineup_is_the_installed_llama_model(tmp_path, monkeypatch, linux):
 
 def test_mac_lineup_unchanged(monkeypatch):
     monkeypatch.setattr(keepgoing, "IS_MAC", True)
-    assert keepgoing.local_lineup() is keepgoing.LOCAL
+    monkeypatch.setattr(keepgoing, "model_downloaded", lambda m: False)
+    assert keepgoing.local_lineup() == keepgoing.LOCAL
+
+
+def test_mac_lineup_keeps_a_downloaded_older_pick(monkeypatch):
+    monkeypatch.setattr(keepgoing, "IS_MAC", True)
+    old = keepgoing.LEGACY[1][0]
+    monkeypatch.setattr(keepgoing, "model_downloaded", lambda m: m == old)
+    lineup = keepgoing.local_lineup()
+    assert old in [m for m, _, _ in lineup]
+    assert [need for _, _, need in lineup] == sorted(need for _, _, need in lineup)
 
 
 def test_auto_pick_with_the_portable_lineup():

@@ -62,8 +62,8 @@ bash setup.sh
 
 | `hw.memsize` | Model ID | Label printed by setup |
 |---|---|---|
-| 96 GB and up | `mlx-community/Qwen4-35B-A3B-8bit` | Qwen4 35B-A3B, 8-bit (~37 GB) |
-| 64 to 95 GB | `mlx-community/Qwen4-35B-A3B-4bit` | Qwen4 35B-A3B, 4-bit (~20 GB) |
+| 128 GB and up | `mlx-community/Qwen4-35B-A3B-8bit` | Qwen4 35B-A3B, 8-bit (~60 GB) |
+| 64 to 127 GB | `mlx-community/Qwen4-35B-A3B-4bit` | Qwen4 35B-A3B, 4-bit (~32 GB) |
 | 32 to 63 GB | `divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text` | Gemma 4 12B Abliterated, 4-bit (~11 GB) |
 | 16 to 31 GB | `mlx-community/Qwen3.5-4B-bf16` | Qwen 3.5 4B, bf16, vision + tools (~9 GB) |
 | Under 16 GB | `mlx-community/Qwen3.5-2B-MLX-8bit` | Qwen 3.5 2B, 8-bit, vision + tools (~2.7 GB) |

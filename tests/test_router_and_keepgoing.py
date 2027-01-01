@@ -213,6 +213,24 @@ def test_auto_pick_order():
         ("local", "divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text", 0)
     assert keepgoing.auto_pick([], None, 128) == ("local", "mlx-community/Qwen4-35B-A3B-8bit", 0)
     assert keepgoing.auto_pick([], None, 0) == ("local", keepgoing.LOCAL[0][0], 0)
+    assert keepgoing.auto_pick([], None, 96) == ("local", "mlx-community/Qwen4-35B-A3B-4bit", 0)
+
+
+def test_auto_pick_prefers_a_downloaded_model():
+    # A Mac set up before Qwen4 keeps going on what it has instead of downloading 60 GB.
+    lineup = sorted(keepgoing.LEGACY + keepgoing.LOCAL, key=lambda m: m[2])
+    have = {"lmstudio-community/Qwen3.8-27B-MLX-8bit"}
+    assert keepgoing.auto_pick([], None, 128, lineup, have.__contains__) == \
+        ("local", "lmstudio-community/Qwen3.8-27B-MLX-8bit", 0)
+    assert keepgoing.auto_pick([], None, 128, lineup, lambda m: False) == \
+        ("local", "mlx-community/Qwen4-35B-A3B-8bit", 0)
+
+
+def test_model_downloaded(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path))
+    assert not keepgoing.model_downloaded("a/b")
+    (tmp_path / "models--a--b" / "snapshots" / "abc").mkdir(parents=True)
+    assert keepgoing.model_downloaded("a/b")
 
 
 def auto_setup(tmp_path, monkeypatch, key, cloud, live, ram):

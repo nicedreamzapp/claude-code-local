@@ -82,19 +82,21 @@ source "$REPO_DIR/scripts/mac-tier.sh"
 
 echo ""
 echo "Selecting a model from the lineup for your ${MEM_GB} GB Mac..."
+MODEL_VISION=0
 if [ "$CCL_TIER" != "none" ]; then
   MODEL_ID="$CCL_MODEL_ID"
   MODEL_LABEL="$CCL_MODEL_LABEL, ${CCL_CONTEXT}-token context"
   MODEL_TIER="🟡 small Mac ($CCL_TIER)"
-elif [ "$MEM_GB" -ge 96 ]; then
+elif [ "$MEM_GB" -ge 128 ]; then
   # Qwen4 35B-A3B: our everyday model, won the 36-job business race (see README).
+  # The 8-bit weights are ~60 GB, too tight for a 96 GB Mac, so 64-127 GB get the 4-bit.
   MODEL_ID="mlx-community/Qwen4-35B-A3B-8bit"
-  MODEL_LABEL="Qwen4 35B-A3B, 8-bit (~37 GB, reads images)"
+  MODEL_LABEL="Qwen4 35B-A3B, 8-bit (~60 GB, reads images)"
   MODEL_TIER="🟣 max"
   MODEL_VISION=1
 elif [ "$MEM_GB" -ge 64 ]; then
   MODEL_ID="mlx-community/Qwen4-35B-A3B-4bit"
-  MODEL_LABEL="Qwen4 35B-A3B, 4-bit (~20 GB, reads images)"
+  MODEL_LABEL="Qwen4 35B-A3B, 4-bit (~32 GB, reads images)"
   MODEL_TIER="🟢 fast"
   MODEL_VISION=1
 else
@@ -130,7 +132,7 @@ elif [ "${MODEL_VISION:-0}" = "1" ]; then
   # (the same route as scripts/download-and-import.sh qwen4).
   echo "Installing mlx-vlm (lets the model see images)..."
   "$MLX_VENV/bin/pip" install --quiet --upgrade mlx-vlm
-  echo "Downloading $MODEL_ID (one time, 20-40 GB)..."
+  echo "Downloading $MODEL_ID (one time, 32-60 GB)..."
   "$MLX_VENV/bin/python3" - <<PY
 from huggingface_hub import snapshot_download
 snapshot_download("$MODEL_ID")
@@ -187,8 +189,16 @@ if ! lsof -i :4000 >/dev/null 2>&1; then
   CCL_STATE_DIR="\${XDG_STATE_HOME:-\$HOME/.local/state}/claude-code-local"
   ( umask 077; mkdir -p "\$CCL_STATE_DIR" ); chmod 700 "\$CCL_STATE_DIR"
   MLX_MODEL="$MODEL_ID" "\$MLX_PYTHON" "\$MLX_SERVER" >"\$CCL_STATE_DIR/mlx-server.log" 2>&1 &
+  SERVER_PID=\$!
   echo "  Loading $MODEL_LABEL on MLX..."
+  tries=0
   while ! curl -s http://localhost:4000/health 2>/dev/null | grep -q "ok"; do
+    if ! kill -0 "\$SERVER_PID" 2>/dev/null || [ "\$tries" -ge 900 ]; then
+      echo "  The model server didn't come up. Last lines of its log:"
+      tail -20 "\$CCL_STATE_DIR/mlx-server.log"
+      exit 1
+    fi
+    tries=\$((tries + 1))
     sleep 2
   done
 fi

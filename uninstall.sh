@@ -185,6 +185,8 @@ if [ "$KEEP_MODELS" -eq 1 ]; then
 elif [ -d "$HF_CACHE" ]; then
   # Only list the models setup.sh might have downloaded
   MODEL_DIRS=(
+    "models--mlx-community--Qwen4-35B-A3B-4bit"
+    "models--mlx-community--Qwen4-35B-A3B-8bit"
     "models--lmstudio-community--Qwen3.8-27B-MLX-8bit"
     "models--divinetribe--gemma-4-31b-it-abliterated-4bit-mlx"
     "models--divinetribe--gemma-4-12B-it-abliterated-4bit-mlx-text"

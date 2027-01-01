@@ -191,8 +191,8 @@ Setup looks at your Mac's memory and picks a model that fits. On 64 GB and up th
 | **8 GB** | Qwen 3.5 2B, 8-bit, reads images, 16K context |
 | **16 GB** | Qwen 3.5 4B, bf16, reads images, 16K context |
 | **32 to 63 GB** | Gemma 4 12B, 4-bit |
-| **64 to 95 GB** | Qwen4 35B-A3B, 4-bit |
-| **96 GB and up** | Qwen4 35B-A3B, 8-bit |
+| **64 to 127 GB** | Qwen4 35B-A3B, 4-bit |
+| **128 GB and up** | Qwen4 35B-A3B, 8-bit |
 
 On 8 and 16 GB Macs, keep requests to one clear step at a time. Measured memory and speed for the small tier: [docs/SMALL-MACS.md](docs/SMALL-MACS.md). Running one? Tell us how it goes in [#57](https://github.com/nicedreamzapp/claude-code-local/issues/57).
 
@@ -425,14 +425,14 @@ from scratch by the same person who made this project, and it makes long local-A
 
 ### 🆕 Qwen4 in Claude Code Local
 
-Qwen4 35B-A3B is a mixture of experts that reads pictures. On main today it installs with one line and runs on the same server:
+Qwen4 35B-A3B is a mixture of experts that reads pictures. Setup installs it on any Mac with 64 GB or more: the 4-bit build (~32 GB) on 64 to 127 GB, the 8-bit (~60 GB) on 128 GB and up. To add it to a Mac you set up earlier:
 
 ```bash
 bash scripts/download-and-import.sh qwen4                                   # mlx-community 4-bit (~32 GB, 64 GB Macs)
 MLX_MODEL=mlx-community/Qwen4-35B-A3B-4bit bash scripts/start-mlx-server.sh
 ```
 
-Leave this window open, then open Claude Local on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next, and the launchers will default to Qwen4 when they land.
+Leave this window open, then open Claude Local on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next.
 
 ### 🔭 Where this is going
 
