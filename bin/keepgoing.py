@@ -47,9 +47,34 @@ LOCAL = [
     ("mlx-community/Qwen3.5-2B-MLX-8bit", "Qwen 3.5 2B", 8),
     ("mlx-community/Qwen3.5-4B-bf16", "Qwen 3.5 4B", 16),
     ("divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text", "Gemma 4 12B", 32),
+    ("mlx-community/Qwen4-35B-A3B-4bit", "Qwen4 35B-A3B", 64),
+    ("mlx-community/Qwen4-35B-A3B-8bit", "Qwen4 35B-A3B 8-bit", 128),
+]
+
+# What setup.sh installed on big Macs before Qwen4 (2027-01-01). Offered only when already
+# downloaded, so a Mac set up earlier keeps going on the model it has instead of starting a
+# 32-60 GB download in the middle of a hand-off.
+LEGACY = [
     ("divinetribe/gemma-4-31b-it-abliterated-4bit-mlx", "Gemma 4 31B", 64),
     ("lmstudio-community/Qwen3.8-27B-MLX-8bit", "Qwen 3.8 27B", 96),
 ]
+
+
+def hf_cache_dir():
+    """Where Hugging Face keeps downloads: HF_HUB_CACHE, else HF_HOME/hub, else ~/.cache."""
+    if os.environ.get("HF_HUB_CACHE"):
+        return os.environ["HF_HUB_CACHE"]
+    home = os.environ.get("HF_HOME") or os.path.expanduser("~/.cache/huggingface")
+    return os.path.join(home, "hub")
+
+
+def model_downloaded(model):
+    """True when a Hugging Face model id has a snapshot in the local cache."""
+    snaps = os.path.join(hf_cache_dir(), "models--" + model.replace("/", "--"), "snapshots")
+    try:
+        return any(os.scandir(snaps))
+    except OSError:
+        return False
 
 
 # The placeholder key every local launch hands Claude Code. Our servers never check it.
@@ -203,7 +228,8 @@ def local_lineup():
     """(model, label, minimum RAM GB) choices for this machine. On a Mac: the MLX lineup. On Linux
     and Windows: the one model portable/ccl.py installed (it was sized to fit when installed)."""
     if IS_MAC:
-        return LOCAL
+        old = [m for m in LEGACY if model_downloaded(m[0])]
+        return sorted(old + LOCAL, key=lambda m: m[2])  # stable: Qwen4 wins a tie on RAM
     model = installed_portable_model()
     return [(model, model, 0)] if model else []
 
@@ -284,14 +310,21 @@ def ago(seconds):
     return f"{int(seconds / 86400)}d ago"
 
 
-def auto_pick(cloud, live, ram, lineup=None):
-    """The --auto choice as (kind, model, already_running), or None if there is nothing to use."""
+def auto_pick(cloud, live, ram, lineup=None, downloaded=None):
+    """The --auto choice as (kind, model, already_running), or None if there is nothing to use.
+    downloaded(model) -> bool, when given, makes a model already on disk win over a bigger one
+    that would have to download first."""
     lineup = LOCAL if lineup is None else lineup
     if cloud:
         return ("cloud", cloud[0], 0)
     if live:
         return ("local", live, 1)  # already loaded: instant, and nothing else gets swapped out
     fits = [m for m, _, need in lineup if ram and ram >= need]
+    on_disk = [m for m in fits if downloaded and downloaded(m)]
+    legacy = {m for m, _, _ in LEGACY}
+    current = [m for m in on_disk if m not in legacy]  # a downloaded Qwen4 beats an older pick
+    if current or on_disk:
+        return ("local", (current or on_disk)[-1], 0)
     if fits:
         return ("local", fits[-1], 0)  # LOCAL is smallest first
     return ("local", lineup[0][0], 0) if lineup else None  # RAM unknown: the smallest is the safe bet
@@ -314,7 +347,7 @@ def main(argv=None):
     if auto:
         key = os.environ.get("OPENROUTER_API_KEY", "")
         pick = auto_pick(free_cloud_models(key, limit=1), running_local_model(), mac_ram_gb(),
-                         local_lineup())
+                         local_lineup(), model_downloaded if IS_MAC else None)
         if not pick:
             say(f"{C['red']}  Nothing to keep going with.{C['off']}")
             sys.exit(1)

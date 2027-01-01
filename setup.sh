@@ -134,24 +134,30 @@ source "$REPO_DIR/scripts/mac-tier.sh"
 
 echo ""
 echo "Selecting a model from the lineup for your ${MEM_GB} GB Mac..."
+MODEL_VISION=0
 if [ "$CCL_TIER" != "none" ]; then
   MODEL_ID="$CCL_MODEL_ID"
   MODEL_LABEL="$CCL_MODEL_LABEL, ${CCL_CONTEXT}-token context"
   MODEL_TIER="🟡 small Mac ($CCL_TIER)"
-elif [ "$MEM_GB" -ge 96 ]; then
-  # Passed a Claude Code smoke test on an M5 Max, 2026-09-19 (wrote hello.py, ran it, 38 s).
-  MODEL_ID="lmstudio-community/Qwen3.8-27B-MLX-8bit"
-  MODEL_LABEL="Qwen 3.8 27B, 8-bit (~29 GB)"
+elif [ "$MEM_GB" -ge 128 ]; then
+  # Qwen4 35B-A3B: our everyday model, won the 36-job business race (see README).
+  # The 8-bit weights are ~60 GB, too tight for a 96 GB Mac, so 64-127 GB get the 4-bit.
+  MODEL_ID="mlx-community/Qwen4-35B-A3B-8bit"
+  MODEL_LABEL="Qwen4 35B-A3B, 8-bit (~60 GB, reads images)"
   MODEL_TIER="🟣 max"
+  MODEL_VISION=1
 elif [ "$MEM_GB" -ge 64 ]; then
-  MODEL_ID="divinetribe/gemma-4-31b-it-abliterated-4bit-mlx"
-  MODEL_LABEL="Gemma 4 31B Abliterated, 4-bit (~18 GB)"
+  MODEL_ID="mlx-community/Qwen4-35B-A3B-4bit"
+  MODEL_LABEL="Qwen4 35B-A3B, 4-bit (~32 GB, reads images)"
   MODEL_TIER="🟢 fast"
+  MODEL_VISION=1
 else
   MODEL_ID="divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text"
   MODEL_LABEL="Gemma 4 12B Abliterated, 4-bit (~11 GB)"
   MODEL_TIER="🟢 fast"
 fi
+# Before Qwen4 (2027-01-01): Qwen 3.8 27B 8-bit on 96 GB+, Gemma 4 31B 4-bit on 64 GB.
+# Either still works: CCL_TIER=none MLX_MODEL=lmstudio-community/Qwen3.8-27B-MLX-8bit
 # Hermes 4 14B (4-bit, text only) was the 16 GB pick before the tier and still
 # works there: CCL_TIER=none MLX_MODEL=divinetribe/Hermes-4-14B-abliterated-4bit-mlx
 
@@ -171,6 +177,17 @@ elif [ "$CCL_TIER" != "none" ]; then
   "$MLX_VENV/bin/python3" - <<PY
 from huggingface_hub import snapshot_download
 snapshot_download("$MODEL_ID", local_dir="$CCL_MODEL_DIR")
+print("Done.")
+PY
+elif [ "${MODEL_VISION:-0}" = "1" ]; then
+  # Qwen4 reads images: mlx-vlm loads it, so fetch it into the Hugging Face cache
+  # (the same route as scripts/download-and-import.sh qwen4).
+  echo "Installing mlx-vlm (lets the model see images)..."
+  "$MLX_VENV/bin/pip" install --quiet --upgrade mlx-vlm
+  echo "Downloading $MODEL_ID (one time, 32-60 GB)..."
+  "$MLX_VENV/bin/python3" - <<PY
+from huggingface_hub import snapshot_download
+snapshot_download("$MODEL_ID")
 print("Done.")
 PY
 else
@@ -224,8 +241,16 @@ if ! lsof -i :4000 >/dev/null 2>&1; then
   CCL_STATE_DIR="\${XDG_STATE_HOME:-\$HOME/.local/state}/claude-code-local"
   ( umask 077; mkdir -p "\$CCL_STATE_DIR" ); chmod 700 "\$CCL_STATE_DIR"
   MLX_MODEL="$MODEL_ID" "\$MLX_PYTHON" "\$MLX_SERVER" >"\$CCL_STATE_DIR/mlx-server.log" 2>&1 &
+  SERVER_PID=\$!
   echo "  Loading $MODEL_LABEL on MLX..."
+  tries=0
   while ! curl -s http://localhost:4000/health 2>/dev/null | grep -q "ok"; do
+    if ! kill -0 "\$SERVER_PID" 2>/dev/null || [ "\$tries" -ge 900 ]; then
+      echo "  The model server didn't come up. Last lines of its log:"
+      tail -20 "\$CCL_STATE_DIR/mlx-server.log"
+      exit 1
+    fi
+    tries=\$((tries + 1))
     sleep 2
   done
 fi

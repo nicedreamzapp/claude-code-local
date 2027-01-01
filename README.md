@@ -184,15 +184,15 @@ Claude Code's language directly, so there's **nothing in the middle**, and that'
 - 🐍 **Python 3.12** (setup installs it for you)
 - 🤖 **Claude Code**: the installer adds it if it is missing (`curl -fsSL https://claude.ai/install.sh | bash`)
 
-Setup looks at your Mac's memory and picks a model that fits. Qwen4 35B-A3B is not a setup default yet; it is [one extra line](#-qwen4-in-claude-code-local) after setup.
+Setup looks at your Mac's memory and picks a model that fits. On 64 GB and up that is Qwen4 35B-A3B, our everyday model.
 
 | Your Mac's memory | What setup installs |
 |---|---|
 | **8 GB** | Qwen 3.5 2B, 8-bit, reads images, 16K context |
 | **16 GB** | Qwen 3.5 4B, bf16, reads images, 16K context |
 | **32 to 63 GB** | Gemma 4 12B, 4-bit |
-| **64 to 95 GB** | Gemma 4 31B, 4-bit |
-| **96 GB and up** | Qwen 3.8 27B, 8-bit |
+| **64 to 127 GB** | Qwen4 35B-A3B, 4-bit |
+| **128 GB and up** | Qwen4 35B-A3B, 8-bit |
 
 On 8 and 16 GB Macs, keep requests to one clear step at a time. Measured memory and speed for the small tier: [docs/SMALL-MACS.md](docs/SMALL-MACS.md). Running one? Tell us how it goes in [#57](https://github.com/nicedreamzapp/claude-code-local/issues/57).
 
@@ -361,8 +361,8 @@ Same server, same Claude Code. Swap one setting and you swap the brain.
 | Model | Install | Good for |
 |---|---|---|
 | 🥇 **Qwen4 35B-A3B** | `bash scripts/download-and-import.sh qwen4` (4-bit build; the race winner was the FP8 build converted to MLX mxfp8, coming to main. [Details](#-qwen4-in-claude-code-local)) | Everyday work, pictures, 64 GB Macs and up |
-| Qwen 3.8 27B, 8-bit | what setup installs on 96 GB Macs | Careful coding |
-| Gemma 4 31B / 12B, 4-bit | what setup installs on 32 to 95 GB Macs | Daily coding, the browser agent |
+| Qwen 3.8 27B, 8-bit | setup's 96 GB pick before Qwen4 | Careful coding |
+| Gemma 4 31B / 12B, 4-bit | 12B is what setup installs on 32 to 63 GB Macs | Daily coding, the browser agent |
 | Qwen 3.5 4B / 2B | what setup installs on 16 GB and 8 GB Macs | One step at a time on small Macs |
 
 Which model should I run? Our tests are public on **[the Agent-12 leaderboard](https://nicedreamzapp.github.io/agent12/)**. Those scores come from Agent-12's own harness, **not from inside Claude Code**, which sends the model a lot more per turn, so the same model can score and time differently here. Sizes, speeds and memory for every model are in the **[full guide](docs/FULL-GUIDE.md)**.
@@ -382,7 +382,7 @@ These are the original releases and the MLX builds the installers use. Credit to
 made them.
 
 - **Qwen4 35B-A3B:** [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (original) · [mlx-community 4-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit) (what `qwen4` installs) · [mlx-community 8-bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-8bit)
-- **Qwen 3.8 27B:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-8bit) (what `setup.sh` installs)
+- **Qwen 3.8 27B:** [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (original) · [lmstudio-community MLX 8-bit](https://huggingface.co/lmstudio-community/Qwen3.8-27B-MLX-8bit) 
 - **Gemma 4:** [google/gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) · [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it)
 - **Qwen 3.5 (small Macs):** [mlx-community Qwen3.5-4B bf16](https://huggingface.co/mlx-community/Qwen3.5-4B-bf16) · [mlx-community Qwen3.5-2B 8-bit](https://huggingface.co/mlx-community/Qwen3.5-2B-MLX-8bit)
 - **Hermes 4 14B:** [NousResearch/Hermes-4-14B](https://huggingface.co/NousResearch/Hermes-4-14B)
@@ -429,14 +429,14 @@ from scratch by the same person who made this project, and it makes long local-A
 
 ### 🆕 Qwen4 in Claude Code Local
 
-Qwen4 35B-A3B is a mixture of experts that reads pictures. On main today it installs with one line and runs on the same server:
+Qwen4 35B-A3B is a mixture of experts that reads pictures. Setup installs it on any Mac with 64 GB or more: the 4-bit build (~32 GB) on 64 to 127 GB, the 8-bit (~60 GB) on 128 GB and up. To add it to a Mac you set up earlier:
 
 ```bash
 bash scripts/download-and-import.sh qwen4                                   # mlx-community 4-bit (~32 GB, 64 GB Macs)
 MLX_MODEL=mlx-community/Qwen4-35B-A3B-4bit bash scripts/start-mlx-server.sh
 ```
 
-Leave this window open, then open Claude Local on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next, and the launchers will default to Qwen4 when they land.
+Leave this window open, then open Claude Local on your Desktop. The build that won the race is Qwen's official FP8 release converted to MLX mxfp8, served by our own engine; that build and engine are coming to main next.
 
 ### 🔭 Where this is going
 
