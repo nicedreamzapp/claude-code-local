@@ -224,6 +224,10 @@ def test_auto_pick_prefers_a_downloaded_model():
         ("local", "lmstudio-community/Qwen3.8-27B-MLX-8bit", 0)
     assert keepgoing.auto_pick([], None, 128, lineup, lambda m: False) == \
         ("local", "mlx-community/Qwen4-35B-A3B-8bit", 0)
+    # Both the old pick and Qwen4 4-bit downloaded on a 96 GB Mac: Qwen4 wins.
+    both = {"lmstudio-community/Qwen3.8-27B-MLX-8bit", "mlx-community/Qwen4-35B-A3B-4bit"}
+    assert keepgoing.auto_pick([], None, 96, lineup, both.__contains__) == \
+        ("local", "mlx-community/Qwen4-35B-A3B-4bit", 0)
 
 
 def test_model_downloaded(tmp_path, monkeypatch):

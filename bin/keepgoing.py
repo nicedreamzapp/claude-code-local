@@ -321,8 +321,10 @@ def auto_pick(cloud, live, ram, lineup=None, downloaded=None):
         return ("local", live, 1)  # already loaded: instant, and nothing else gets swapped out
     fits = [m for m, _, need in lineup if ram and ram >= need]
     on_disk = [m for m in fits if downloaded and downloaded(m)]
-    if on_disk:
-        return ("local", on_disk[-1], 0)
+    legacy = {m for m, _, _ in LEGACY}
+    current = [m for m in on_disk if m not in legacy]  # a downloaded Qwen4 beats an older pick
+    if current or on_disk:
+        return ("local", (current or on_disk)[-1], 0)
     if fits:
         return ("local", fits[-1], 0)  # LOCAL is smallest first
     return ("local", lineup[0][0], 0) if lineup else None  # RAM unknown: the smallest is the safe bet
