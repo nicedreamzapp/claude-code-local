@@ -211,7 +211,7 @@ def test_auto_pick_order():
     assert keepgoing.auto_pick([], "my/model", 128) == ("local", "my/model", 1)
     assert keepgoing.auto_pick([], None, 40) == \
         ("local", "divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text", 0)
-    assert keepgoing.auto_pick([], None, 128) == ("local", "lmstudio-community/Qwen3.8-27B-MLX-8bit", 0)
+    assert keepgoing.auto_pick([], None, 128) == ("local", "mlx-community/Qwen4-35B-A3B-8bit", 0)
     assert keepgoing.auto_pick([], None, 0) == ("local", keepgoing.LOCAL[0][0], 0)
 
 

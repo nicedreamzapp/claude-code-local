@@ -87,19 +87,23 @@ if [ "$CCL_TIER" != "none" ]; then
   MODEL_LABEL="$CCL_MODEL_LABEL, ${CCL_CONTEXT}-token context"
   MODEL_TIER="🟡 small Mac ($CCL_TIER)"
 elif [ "$MEM_GB" -ge 96 ]; then
-  # Passed a Claude Code smoke test on an M5 Max, 2026-09-19 (wrote hello.py, ran it, 38 s).
-  MODEL_ID="lmstudio-community/Qwen3.8-27B-MLX-8bit"
-  MODEL_LABEL="Qwen 3.8 27B, 8-bit (~29 GB)"
+  # Qwen4 35B-A3B: our everyday model, won the 36-job business race (see README).
+  MODEL_ID="mlx-community/Qwen4-35B-A3B-8bit"
+  MODEL_LABEL="Qwen4 35B-A3B, 8-bit (~37 GB, reads images)"
   MODEL_TIER="🟣 max"
+  MODEL_VISION=1
 elif [ "$MEM_GB" -ge 64 ]; then
-  MODEL_ID="divinetribe/gemma-4-31b-it-abliterated-4bit-mlx"
-  MODEL_LABEL="Gemma 4 31B Abliterated, 4-bit (~18 GB)"
+  MODEL_ID="mlx-community/Qwen4-35B-A3B-4bit"
+  MODEL_LABEL="Qwen4 35B-A3B, 4-bit (~20 GB, reads images)"
   MODEL_TIER="🟢 fast"
+  MODEL_VISION=1
 else
   MODEL_ID="divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text"
   MODEL_LABEL="Gemma 4 12B Abliterated, 4-bit (~11 GB)"
   MODEL_TIER="🟢 fast"
 fi
+# Before Qwen4 (2027-01-01): Qwen 3.8 27B 8-bit on 96 GB+, Gemma 4 31B 4-bit on 64 GB.
+# Either still works: CCL_TIER=none MLX_MODEL=lmstudio-community/Qwen3.8-27B-MLX-8bit
 # Hermes 4 14B (4-bit, text only) was the 16 GB pick before the tier and still
 # works there: CCL_TIER=none MLX_MODEL=divinetribe/Hermes-4-14B-abliterated-4bit-mlx
 
@@ -119,6 +123,17 @@ elif [ "$CCL_TIER" != "none" ]; then
   "$MLX_VENV/bin/python3" - <<PY
 from huggingface_hub import snapshot_download
 snapshot_download("$MODEL_ID", local_dir="$CCL_MODEL_DIR")
+print("Done.")
+PY
+elif [ "${MODEL_VISION:-0}" = "1" ]; then
+  # Qwen4 reads images: mlx-vlm loads it, so fetch it into the Hugging Face cache
+  # (the same route as scripts/download-and-import.sh qwen4).
+  echo "Installing mlx-vlm (lets the model see images)..."
+  "$MLX_VENV/bin/pip" install --quiet --upgrade mlx-vlm
+  echo "Downloading $MODEL_ID (one time, 20-40 GB)..."
+  "$MLX_VENV/bin/python3" - <<PY
+from huggingface_hub import snapshot_download
+snapshot_download("$MODEL_ID")
 print("Done.")
 PY
 else

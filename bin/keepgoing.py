@@ -47,8 +47,8 @@ LOCAL = [
     ("mlx-community/Qwen3.5-2B-MLX-8bit", "Qwen 3.5 2B", 8),
     ("mlx-community/Qwen3.5-4B-bf16", "Qwen 3.5 4B", 16),
     ("divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text", "Gemma 4 12B", 32),
-    ("divinetribe/gemma-4-31b-it-abliterated-4bit-mlx", "Gemma 4 31B", 64),
-    ("lmstudio-community/Qwen3.8-27B-MLX-8bit", "Qwen 3.8 27B", 96),
+    ("mlx-community/Qwen4-35B-A3B-4bit", "Qwen4 35B-A3B", 64),
+    ("mlx-community/Qwen4-35B-A3B-8bit", "Qwen4 35B-A3B 8-bit", 96),
 ]
 
 

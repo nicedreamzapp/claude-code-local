@@ -2,7 +2,7 @@
 title: Which local model should I run with Claude Code?
 description: >-
   Which local model to run with Claude Code, by how much memory you have: from
-  Qwen 3.5 2B on an 8 GB Mac to Qwen 3.8 27B on 96 GB, plus what the Linux and
+  Qwen 3.5 2B on an 8 GB Mac to Qwen4 35B-A3B on 64 GB and up, plus what the Linux and
   Windows installer picks for your GPU. Measured memory and speed.
 faq:
   - q: Which local model should I run on a 16 GB Mac?
@@ -15,9 +15,8 @@ faq:
       server peaks at 4.2 GB. The bf16 build was tested first and did not fit.
   - q: Which model is best on a big Mac?
     a: >-
-      On 96 GB and up, setup.sh installs Qwen 3.8 27B at 8-bit, which passed the
-      Claude Code test (write a file, run it, report) in 38 s. On 64 to 95 GB it
-      installs Gemma 4 31B at 4-bit, which ran at 26 tok/s in the Agent-12 runs on an M5 Max.
+      On 64 GB and up, setup.sh installs Qwen4 35B-A3B (8-bit on 96 GB and up,
+      4-bit on 64 to 95 GB), the model that won our 36-job business race.
   - q: What does the Linux and Windows installer pick?
     a: >-
       The strongest vision model that fits your hardware. For example, Qwen 3.5
@@ -41,8 +40,8 @@ Start with the one setup picks for you. It reads how much memory your machine ha
 
 | Mac memory | Model | Hugging Face ID | Approx. size |
 |---|---|---|---|
-| 96 GB and up | Qwen 3.8 27B, 8-bit | `lmstudio-community/Qwen3.8-27B-MLX-8bit` | ~29 GB |
-| 64 to 95 GB | Gemma 4 31B, 4-bit | `divinetribe/gemma-4-31b-it-abliterated-4bit-mlx` | ~18 GB |
+| 96 GB and up | Qwen4 35B-A3B, 8-bit | `mlx-community/Qwen4-35B-A3B-8bit` | ~37 GB |
+| 64 to 95 GB | Qwen4 35B-A3B, 4-bit | `mlx-community/Qwen4-35B-A3B-4bit` | ~20 GB |
 | 32 to 63 GB | Gemma 4 12B, 4-bit | `divinetribe/gemma-4-12B-it-abliterated-4bit-mlx-text` | ~11 GB |
 | 16 to 31 GB | Qwen 3.5 4B, bf16, reads images | `mlx-community/Qwen3.5-4B-bf16` | ~9 GB |
 | Under 16 GB | Qwen 3.5 2B, 8-bit, reads images | `mlx-community/Qwen3.5-2B-MLX-8bit` | ~2.7 GB |
@@ -109,7 +108,7 @@ Qwen 3.5 2B at 8-bit. It reads images, runs with a 16K context and the server pe
 
 ### Which model is best on a big Mac?
 
-On 96 GB and up, `setup.sh` installs Qwen 3.8 27B at 8-bit, which passed the Claude Code test (write a file, run it, report) in 38 s. On 64 to 95 GB it installs Gemma 4 31B at 4-bit, which ran at 26 tok/s in the Agent-12 runs on an M5 Max.
+On 64 GB and up, `setup.sh` installs Qwen4 35B-A3B (8-bit on 96 GB and up, 4-bit on 64 to 95 GB), the model that won our 36-job business race. Before Qwen4 it installed Qwen 3.8 27B on 96 GB and Gemma 4 31B on 64 GB.
 
 ### What does the Linux and Windows installer pick?
 
